@@ -5,7 +5,6 @@ import { createClient } from './http.js';
 const API = 'https://recherche-entreprises.api.gouv.fr/search';
 const PER_PAGE = 25; // API maximum
 const API_MAX_RESULTS = 10000; // API pagination ceiling per query
-const EVENT = 'company';
 
 const EFFECTIFS = {
     NN: 'Non employeur / non renseigné', '00': '0 salarié', '01': '1 ou 2', '02': '3 à 5', '03': '6 à 9',
@@ -138,7 +137,7 @@ try {
                 seen.add(c.siren);
                 if (isPersonalData(c)) { skipped++; continue; }
                 if (c.opposition_diffusion_commerciale === true) { skipped++; continue; }
-                const { eventChargeLimitReached } = await Actor.pushData(toItem(c), EVENT);
+                const { eventChargeLimitReached } = await Actor.pushData(toItem(c)); // charged via the apify-default-dataset-item event set in the Store pricing
                 pushed++;
                 if (eventChargeLimitReached) { log.info('Max charge reached, stopping.'); break outer; }
                 if (pushed >= maxResults) break outer;

@@ -8,6 +8,6 @@ Un dossier par Actor. Chaque dossier est un Actor Apify autonome (SDK Apify JS, 
 | `boamp-france-tenders` | BOAMP French Public Tenders | Open data BOAMP (DILA) | Licence Ouverte 2.0 |
 | `bodacc-company-announcements` | BODACC Company Announcements | Open data BODACC (DILA) | Licence Ouverte 2.0 |
 
-Règles : données non personnelles uniquement, aucun contournement (login, paywall, CAPTCHA), aucun secret dans ce dépôt. Monétisation pay-per-event : un événement par résultat (`company`, `tender`, `announcement`), facturé via `Actor.pushData(item, eventName)`.
+Règles : données non personnelles uniquement, aucun contournement (login, paywall, CAPTCHA), aucun secret dans ce dépôt. Monétisation pay-per-event : un événement par résultat (`apify-default-dataset-item` pour france-company-search, `tender`, `announcement`), facturé via `Actor.pushData(item, eventName)`.
 
 Test local : `cd <dossier> && npm install && ACTOR_TEST_PAY_PER_EVENT=true npm start` (entrée dans `storage/key_value_stores/default/INPUT.json`).
