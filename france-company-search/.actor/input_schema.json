@@ -3,25 +3,156 @@
   "type": "object",
   "schemaVersion": 1,
   "properties": {
-    "query": { "title": "Search text", "type": "string", "editor": "textfield", "description": "Company name, brand or keyword (min. 3 characters). Leave empty to search only with filters.", "prefill": "boulangerie" },
-    "sirenList": { "title": "SIREN / SIRET list (bulk lookup)", "type": "array", "editor": "stringList", "description": "Look up specific companies by SIREN (9 digits) or SIRET (14 digits). When filled, the other filters are ignored." },
-    "nafCodes": { "title": "NAF / APE codes", "type": "array", "editor": "stringList", "description": "Activity codes, e.g. 10.71C (bakeries), 62.01Z (software), 43.22A (plumbing)." },
-    "nafSections": { "title": "NAF sections", "type": "array", "editor": "stringList", "description": "Letters A to U, e.g. F (construction), J (IT and communication)." },
-    "departments": { "title": "Departments", "type": "array", "editor": "stringList", "description": "French department codes, e.g. 75, 69, 2A, 971.", "prefill": ["75"] },
-    "postalCodes": { "title": "Postal codes", "type": "array", "editor": "stringList", "description": "e.g. 75011, 69003." },
-    "regions": { "title": "Regions (INSEE codes)", "type": "array", "editor": "stringList", "description": "e.g. 11 (Île-de-France), 84 (Auvergne-Rhône-Alpes)." },
-    "employeeRanges": { "title": "Headcount ranges (INSEE codes)", "type": "array", "editor": "stringList", "description": "NN, 00, 01, 02, 03, 11, 12, 21, 22, 31, 32, 41, 42, 51, 52, 53. Example: 11 = 10 to 19 employees, 12 = 20 to 49." },
-    "companyCategories": { "title": "Company size category", "type": "array", "editor": "select", "items": { "type": "string", "enum": ["PME", "ETI", "GE"], "enumTitles": ["SME (PME)", "Mid-cap (ETI)", "Large (GE)"] }, "description": "INSEE category." },
-    "legalForms": { "title": "Legal form codes", "type": "array", "editor": "stringList", "description": "INSEE legal form codes, e.g. 5710 (SAS), 5499 (SARL), 5720 (SASU)." },
-    "status": { "title": "Status", "type": "string", "editor": "select", "enum": ["A", "C", "ALL"], "enumTitles": ["Active", "Closed", "All"], "default": "A" },
-    "minRevenue": { "title": "Minimum revenue (EUR)", "type": "integer", "editor": "number", "description": "Based on the latest published accounts." },
-    "maxRevenue": { "title": "Maximum revenue (EUR)", "type": "integer", "editor": "number" },
-    "onlyRge": { "title": "Only RGE certified", "type": "boolean", "default": false },
-    "onlyQualiopi": { "title": "Only Qualiopi certified", "type": "boolean", "default": false },
-    "onlyEss": { "title": "Only social economy (ESS)", "type": "boolean", "default": false },
-    "onlyBio": { "title": "Only organic (bio) certified", "type": "boolean", "default": false },
-    "onlyTrainingOrgs": { "title": "Only training organizations", "type": "boolean", "default": false },
-    "onlyMissionCompanies": { "title": "Only 'sociétés à mission'", "type": "boolean", "default": false },
-    "maxResults": { "title": "Max results", "type": "integer", "editor": "number", "minimum": 1, "maximum": 10000, "default": 100, "description": "Maximum number of companies to return (API ceiling: 10,000 per search)." }
+    "query": {
+      "title": "Search text",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Company name, brand or keyword (min. 3 characters). Leave empty to search only with filters.",
+      "prefill": "boulangerie"
+    },
+    "sirenList": {
+      "title": "SIREN / SIRET list (bulk lookup)",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Look up specific companies by SIREN (9 digits) or SIRET (14 digits). When filled, the other filters are ignored."
+    },
+    "nafCodes": {
+      "title": "NAF / APE codes",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Activity codes, e.g. 10.71C (bakeries), 62.01Z (software), 43.22A (plumbing)."
+    },
+    "nafSections": {
+      "title": "NAF sections",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Letters A to U, e.g. F (construction), J (IT and communication)."
+    },
+    "departments": {
+      "title": "Departments",
+      "type": "array",
+      "editor": "stringList",
+      "description": "French department codes, e.g. 75, 69, 2A, 971.",
+      "prefill": [
+        "75"
+      ]
+    },
+    "postalCodes": {
+      "title": "Postal codes",
+      "type": "array",
+      "editor": "stringList",
+      "description": "e.g. 75011, 69003."
+    },
+    "regions": {
+      "title": "Regions (INSEE codes)",
+      "type": "array",
+      "editor": "stringList",
+      "description": "e.g. 11 (Île-de-France), 84 (Auvergne-Rhône-Alpes)."
+    },
+    "employeeRanges": {
+      "title": "Headcount ranges (INSEE codes)",
+      "type": "array",
+      "editor": "stringList",
+      "description": "NN, 00, 01, 02, 03, 11, 12, 21, 22, 31, 32, 41, 42, 51, 52, 53. Example: 11 = 10 to 19 employees, 12 = 20 to 49."
+    },
+    "companyCategories": {
+      "title": "Company size category",
+      "type": "array",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "PME",
+          "ETI",
+          "GE"
+        ],
+        "enumTitles": [
+          "SME (PME)",
+          "Mid-cap (ETI)",
+          "Large (GE)"
+        ]
+      },
+      "description": "INSEE category."
+    },
+    "legalForms": {
+      "title": "Legal form codes",
+      "type": "array",
+      "editor": "stringList",
+      "description": "INSEE legal form codes, e.g. 5710 (SAS), 5499 (SARL), 5720 (SASU)."
+    },
+    "status": {
+      "title": "Status",
+      "type": "string",
+      "editor": "select",
+      "enum": [
+        "A",
+        "C",
+        "ALL"
+      ],
+      "enumTitles": [
+        "Active",
+        "Closed",
+        "All"
+      ],
+      "default": "A",
+      "description": "Status."
+    },
+    "minRevenue": {
+      "title": "Minimum revenue (EUR)",
+      "type": "integer",
+      "editor": "number",
+      "description": "Based on the latest published accounts."
+    },
+    "maxRevenue": {
+      "title": "Maximum revenue (EUR)",
+      "type": "integer",
+      "editor": "number",
+      "description": "Maximum revenue (EUR)."
+    },
+    "onlyRge": {
+      "title": "Only RGE certified",
+      "type": "boolean",
+      "default": false,
+      "description": "Only RGE certified."
+    },
+    "onlyQualiopi": {
+      "title": "Only Qualiopi certified",
+      "type": "boolean",
+      "default": false,
+      "description": "Only Qualiopi certified."
+    },
+    "onlyEss": {
+      "title": "Only social economy (ESS)",
+      "type": "boolean",
+      "default": false,
+      "description": "Only social economy (ESS)."
+    },
+    "onlyBio": {
+      "title": "Only organic (bio) certified",
+      "type": "boolean",
+      "default": false,
+      "description": "Only organic (bio) certified."
+    },
+    "onlyTrainingOrgs": {
+      "title": "Only training organizations",
+      "type": "boolean",
+      "default": false,
+      "description": "Only training organizations."
+    },
+    "onlyMissionCompanies": {
+      "title": "Only 'sociétés à mission'",
+      "type": "boolean",
+      "default": false,
+      "description": "Only 'sociétés à mission'."
+    },
+    "maxResults": {
+      "title": "Max results",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 10000,
+      "default": 100,
+      "description": "Maximum number of companies to return (API ceiling: 10,000 per search)."
+    }
   }
 }
