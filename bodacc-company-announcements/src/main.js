@@ -7,6 +7,8 @@ const PAGE = 100;
 const API_MAX_OFFSET = 10000;
 const EVENT = 'announcement';
 const PERSONAL_HINT = /administration|g[ée]rant|pr[ée]sident|directeur|commissaire|associ[ée] unique|dirigeant/i;
+// Court rulings often name the appointed administrator / liquidator (natural persons): drop that free text.
+const NAMED_PERSON = /ma[îi]tre|\bMe\b|\bM\.|\bMme\b|repr[ée]sent|mandataire|liquidateur|administrateur|commissaire/i;
 
 const q = (s) => `"${String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 const list = (v) => (Array.isArray(v) ? v : v ? String(v).split(',') : []).map((s) => String(s).trim()).filter(Boolean);
@@ -72,7 +74,7 @@ function toItem(r, pm) {
         departmentName: r.departement_nom_officiel ?? null,
         region: r.region_nom_officiel ?? null,
         court: r.tribunal ?? null,
-        judgment: jug ? { family: jug.famille ?? null, nature: jug.nature ?? null, date: jug.date ?? null, details: jug.complementJugement ?? null } : null,
+        judgment: jug ? { family: jug.famille ?? null, nature: jug.nature ?? null, date: jug.date ?? null, details: jug.complementJugement && !NAMED_PERSON.test(jug.complementJugement) ? jug.complementJugement : null } : null,
         registrationDate: acte?.dateImmatriculation ?? null,
         activityStartDate: acte?.dateCommencementActivite ?? null,
         creationCategory: acte?.creation?.categorieCreation ?? null,
