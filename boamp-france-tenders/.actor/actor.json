@@ -1,0 +1,11 @@
+{
+  "actorSpecification": 1,
+  "name": "boamp-france-tenders",
+  "title": "BOAMP French Public Tenders",
+  "description": "Get French public procurement notices from BOAMP official open data: keywords, departments, works/services/supplies, open tenders only, deadlines, CPV codes, estimated value.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": { "dataset": "./dataset_schema.json" }
+}

@@ -1,0 +1,18 @@
+{
+  "title": "BOAMP French Public Tenders",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "keywords": { "title": "Keywords", "type": "array", "editor": "stringList", "description": "Any of these words (OR). Example: nettoyage, maintenance informatique.", "prefill": ["nettoyage"] },
+    "searchInTitleOnly": { "title": "Search keywords in title only", "type": "boolean", "default": true, "description": "Uncheck to search the whole notice text (more results, less precise)." },
+    "departments": { "title": "Departments", "type": "array", "editor": "stringList", "description": "French department codes, e.g. 75, 69, 13.", "prefill": ["69"] },
+    "contractTypes": { "title": "Contract type", "type": "array", "editor": "select", "items": { "type": "string", "enum": ["TRAVAUX", "SERVICES", "FOURNITURES"], "enumTitles": ["Works", "Services", "Supplies"] } },
+    "noticeTypes": { "title": "Notice type", "type": "array", "editor": "select", "items": { "type": "string", "enum": ["APPEL_OFFRE", "ATTRIBUTION", "RECTIFICATIF", "ANNULATION", "PRE_INFORMATION", "MODIFICATION"], "enumTitles": ["Call for tenders", "Award", "Correction", "Cancellation", "Prior information", "Modification"] }, "prefill": ["APPEL_OFFRE"] },
+    "buyers": { "title": "Buyer name contains", "type": "array", "editor": "stringList", "description": "e.g. Ville de Lyon, CHU." },
+    "onlyOpen": { "title": "Only tenders still open", "type": "boolean", "default": true, "description": "Response deadline in the future." },
+    "publishedLastDays": { "title": "Published in the last N days", "type": "integer", "editor": "number", "minimum": 1, "description": "Ignored if a date range is set." },
+    "publishedFrom": { "title": "Published from (YYYY-MM-DD)", "type": "string", "editor": "textfield" },
+    "publishedTo": { "title": "Published to (YYYY-MM-DD)", "type": "string", "editor": "textfield" },
+    "maxResults": { "title": "Max results", "type": "integer", "editor": "number", "minimum": 1, "maximum": 10000, "default": 100 }
+  }
+}

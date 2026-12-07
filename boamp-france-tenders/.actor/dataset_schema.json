@@ -1,0 +1,10 @@
+{
+  "actorSpecification": 1,
+  "views": {
+    "overview": {
+      "title": "Tenders",
+      "transformation": { "fields": ["id", "title", "buyer", "noticeType", "contractTypes", "departments", "publishedAt", "deadline", "cpvCodes", "estimatedValue", "url"] },
+      "display": { "component": "table" }
+    }
+  }
+}

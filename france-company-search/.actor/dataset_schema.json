@@ -1,0 +1,10 @@
+{
+  "actorSpecification": 1,
+  "views": {
+    "overview": {
+      "title": "Companies",
+      "transformation": { "fields": ["siren", "siret", "name", "nafCode", "employeeRange", "companyCategory", "creationDate", "address", "postalCode", "city", "revenue", "netIncome", "financesYear", "status", "sourceUrl"] },
+      "display": { "component": "table" }
+    }
+  }
+}

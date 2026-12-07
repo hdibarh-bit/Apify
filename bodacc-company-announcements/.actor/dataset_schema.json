@@ -1,0 +1,10 @@
+{
+  "actorSpecification": 1,
+  "views": {
+    "overview": {
+      "title": "Announcements",
+      "transformation": { "fields": ["publishedAt", "typeLabel", "companyName", "siren", "legalForm", "activity", "city", "department", "judgment", "url"] },
+      "display": { "component": "table" }
+    }
+  }
+}

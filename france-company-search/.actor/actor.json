@@ -1,0 +1,11 @@
+{
+  "actorSpecification": 1,
+  "name": "france-company-search",
+  "title": "France Company Search (SIRENE official data)",
+  "description": "Search French companies from the official SIRENE / Annuaire des Entreprises open data: filter by NAF code, department, postal code, headcount, revenue, RGE, Qualiopi. Legal entities only.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": { "dataset": "./dataset_schema.json" }
+}

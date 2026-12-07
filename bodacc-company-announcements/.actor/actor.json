@@ -1,0 +1,11 @@
+{
+  "actorSpecification": 1,
+  "name": "bodacc-company-announcements",
+  "title": "BODACC Company Announcements France",
+  "description": "French company legal announcements from BODACC official open data: new companies, sales of businesses, insolvencies, changes, deregistrations, accounts filings. Legal entities only.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": { "dataset": "./dataset_schema.json" }
+}

@@ -1,0 +1,16 @@
+{
+  "title": "BODACC Company Announcements",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "announcementTypes": { "title": "Announcement types", "type": "array", "editor": "select", "items": { "type": "string", "enum": ["creation", "immatriculation", "modification", "vente", "collective", "radiation", "dpc", "conciliation"], "enumTitles": ["New companies (creations)", "Registrations", "Changes (modifications)", "Sales / transfers of business", "Insolvency proceedings", "Deregistrations", "Annual accounts filings", "Conciliation"] }, "prefill": ["collective"] },
+    "departments": { "title": "Departments", "type": "array", "editor": "stringList", "description": "e.g. 75, 69, 06, 2A.", "prefill": ["69"] },
+    "postalCodes": { "title": "Postal codes", "type": "array", "editor": "stringList" },
+    "sirenList": { "title": "SIREN list (watch specific companies)", "type": "array", "editor": "stringList" },
+    "keywords": { "title": "Keywords (full text)", "type": "array", "editor": "stringList", "description": "e.g. restaurant, transport." },
+    "publishedLastDays": { "title": "Published in the last N days", "type": "integer", "editor": "number", "minimum": 1, "prefill": 30, "description": "Ignored if a date range is set." },
+    "publishedFrom": { "title": "Published from (YYYY-MM-DD)", "type": "string", "editor": "textfield" },
+    "publishedTo": { "title": "Published to (YYYY-MM-DD)", "type": "string", "editor": "textfield" },
+    "maxResults": { "title": "Max results", "type": "integer", "editor": "number", "minimum": 1, "maximum": 10000, "default": 100 }
+  }
+}

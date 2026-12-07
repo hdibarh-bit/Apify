@@ -1,0 +1,13 @@
+# Apify Actors — portefeuille Hamid
+
+Un dossier par Actor. Chaque dossier est un Actor Apify autonome (SDK Apify JS, Node 22), construit par Apify directement depuis ce dépôt (source Git : `https://github.com/hdibarh-bit/Apify#main:<dossier>`).
+
+| Dossier | Actor | Source | Licence source |
+|---|---|---|---|
+| `france-company-search` | France Company Search | API Recherche d'entreprises (SIRENE) | Licence Ouverte 2.0 |
+| `boamp-france-tenders` | BOAMP French Public Tenders | Open data BOAMP (DILA) | Licence Ouverte 2.0 |
+| `bodacc-company-announcements` | BODACC Company Announcements | Open data BODACC (DILA) | Licence Ouverte 2.0 |
+
+Règles : données non personnelles uniquement, aucun contournement (login, paywall, CAPTCHA), aucun secret dans ce dépôt. Monétisation pay-per-event : un événement par résultat (`company`, `tender`, `announcement`), facturé via `Actor.pushData(item, eventName)`.
+
+Test local : `cd <dossier> && npm install && ACTOR_TEST_PAY_PER_EVENT=true npm start` (entrée dans `storage/key_value_stores/default/INPUT.json`).
