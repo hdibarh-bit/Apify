@@ -137,7 +137,8 @@ try {
                 seen.add(c.siren);
                 if (isPersonalData(c)) { skipped++; continue; }
                 if (c.opposition_diffusion_commerciale === true) { skipped++; continue; }
-                const { eventChargeLimitReached } = await Actor.pushData(toItem(c)); // charged via the apify-default-dataset-item event set in the Store pricing
+                const res = await Actor.pushData(toItem(c)); // charged via the apify-default-dataset-item event set in the Store pricing
+                const eventChargeLimitReached = res?.eventChargeLimitReached === true;
                 pushed++;
                 if (eventChargeLimitReached) { log.info('Max charge reached, stopping.'); break outer; }
                 if (pushed >= maxResults) break outer;
