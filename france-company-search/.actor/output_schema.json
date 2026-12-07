@@ -1,0 +1,12 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Output of France Company Search (SIRENE official data)",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Companies",
+      "description": "Companies extracted by this run (default dataset).",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
