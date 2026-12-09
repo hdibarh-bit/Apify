@@ -26,8 +26,8 @@ export function createClient({ minIntervalMs = 200, maxRetries = 5, log } = {}) 
                 await sleep(delay);
                 continue;
             }
-            const body = await res.text().catch(() => '');
-            throw new Error(`HTTP ${res.status} for ${url}: ${body.slice(0, 300)}`);
+            const text = await res.text().catch(() => '');
+            throw new Error(`HTTP ${res.status} for ${url}: ${text.slice(0, 300)}`);
         }
     };
 }

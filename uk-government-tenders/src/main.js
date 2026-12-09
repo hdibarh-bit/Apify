@@ -115,7 +115,9 @@ try {
     const seen = new Set();
     let pushed = 0;
     let scanned = 0;
-    outer: for (const key of sources) {
+    outer: for (const [idx, key] of sources.entries()) {
+        // Share the quota between sources so each one is represented.
+        const quota = pushed + Math.ceil((maxResults - pushed) / (sources.length - idx));
         let url = SOURCES[key].firstUrl({ from, to, stages });
         log.info(`${SOURCES[key].label}: ${from} → ${to}${stages.length ? ` (${stages.join(', ')})` : ''}`);
         for (let page = 0; url && page < MAX_PAGES_PER_SOURCE; page++) {
@@ -132,7 +134,9 @@ try {
                 pushed++;
                 if (res?.eventChargeLimitReached) { log.info('Max charge reached, stopping.'); break outer; }
                 if (pushed >= maxResults) break outer;
+                if (pushed >= quota) { url = null; break; }
             }
+            if (!url) break;
             const next = data.links?.next;
             url = releases.length && next && next !== url ? next : null;
         }
