@@ -54,6 +54,11 @@ export function buildQuery(input) {
     return `${w.join(' AND ')} SORT BY publication-date DESC`;
 }
 
+// Remove e-mail addresses and phone numbers that buyers sometimes paste into free text.
+const scrub = (s) => (s == null ? s : String(s)
+    .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[email removed]')
+    .replace(/(\+?\d[\d ().-]{8,}\d)/g, (m) => (m.replace(/\D/g, '').length >= 9 ? '[phone removed]' : m)));
+
 const LANGS = ['eng', 'fra', 'deu', 'spa', 'ita', 'nld', 'pol', 'por'];
 // TED returns multilingual maps ({ fra: [...], eng: [...] }): pick the preferred language, then fall back.
 function pick(v, lang) {
@@ -65,7 +70,7 @@ function pick(v, lang) {
 }
 const first = (v) => (Array.isArray(v) ? (v[0] ?? null) : v ?? null);
 const uniq = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => x != null && x !== ''))] : v == null ? [] : [v]);
-const num = (v) => { const n = Number(first(v)); return Number.isFinite(n) ? n : null; };
+const num = (v) => { const n = Number(first(v)); return Number.isFinite(n) && n > 0 ? n : null; };
 const date = (v) => { const d = first(v); return d ? String(d).slice(0, 10) : null; };
 
 function toItem(n, lang) {
@@ -80,7 +85,7 @@ function toItem(n, lang) {
     return {
         id,
         title: first(title),
-        description: lotDescriptions[0] ?? null,
+        description: scrub(lotDescriptions[0] ?? null),
         lotsCount: lotDescriptions.length || null,
         buyer: first(pick(n['buyer-name'], lang)),
         buyerCity: first(n['organisation-city-buyer']),

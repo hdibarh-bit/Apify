@@ -32,7 +32,11 @@ const MAX_PAGES_PER_SOURCE = 300;
 const list = (v) => (Array.isArray(v) ? v : v ? String(v).split(',') : []).map((s) => String(s).trim()).filter(Boolean);
 const isoDate = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? s : null);
 const day = (ms) => new Date(ms).toISOString().slice(0, 10);
-const clip = (s, n = 2000) => (s ? String(s).replace(/\s+/g, ' ').trim().slice(0, n) : null);
+// Remove e-mail addresses and phone numbers that buyers sometimes paste into free text.
+const scrub = (s) => (s == null ? s : String(s)
+    .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[email removed]')
+    .replace(/(\+?\d[\d ().-]{8,}\d)/g, (m) => (m.replace(/\D/g, '').length >= 9 ? '[phone removed]' : m)));
+const clip = (s, n = 2000) => (s ? scrub(String(s)).replace(/\s+/g, ' ').trim().slice(0, n) : null);
 
 function toItem(r, sourceKey) {
     const t = r.tender || {};
@@ -79,7 +83,8 @@ function toItem(r, sourceKey) {
 }
 
 export function makeFilter(input) {
-    const kws = list(input.keywords).map((k) => k.toLowerCase());
+    const esc = (k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const kws = list(input.keywords).map((k) => new RegExp(`(^|[^\\p{L}\\p{N}])${esc(k)}($|[^\\p{L}\\p{N}])`, 'iu'));
     const cpv = list(input.cpvCodes).map((c) => c.replace(/\*$/, '').replace(/0+$/, ''));
     const regions = list(input.regions).map((x) => x.toLowerCase());
     const minValue = Number(input.minValue) || null;
@@ -87,8 +92,8 @@ export function makeFilter(input) {
     const now = Date.now();
     return (it) => {
         if (kws.length) {
-            const hay = `${it.title || ''} ${it.description || ''}`.toLowerCase();
-            if (!kws.some((k) => hay.includes(k))) return false;
+            const hay = `${it.title || ''} ${it.description || ''}`;
+            if (!kws.some((k) => k.test(hay))) return false;
         }
         if (cpv.length && !it.cpvCodes.some((c) => cpv.some((p) => c.startsWith(p)))) return false;
         if (regions.length && !it.regions.some((r) => regions.some((x) => r.toLowerCase().includes(x)))) return false;
