@@ -1,0 +1,14 @@
+{
+  "actorSpecification": 1,
+  "name": "ted-eu-tenders",
+  "title": "EU Public Tenders (TED) Search",
+  "description": "Get EU public procurement notices from the official TED API (27 EU countries + EEA): keywords, countries, CPV codes, works/services/supplies, open tenders only, deadlines, estimated value, award winners.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "output": "./output_schema.json"
+}

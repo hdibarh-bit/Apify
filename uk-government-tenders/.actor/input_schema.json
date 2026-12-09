@@ -1,0 +1,96 @@
+{
+  "title": "UK Government Tenders",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "sources": {
+      "title": "Sources",
+      "type": "array",
+      "editor": "select",
+      "items": { "type": "string", "enum": ["contractsFinder", "findATender"], "enumTitles": ["Contracts Finder (England, lower-value + above-threshold)", "Find a Tender (UK-wide, above-threshold)"] },
+      "prefill": ["contractsFinder", "findATender"],
+      "description": "Official UK procurement services to query. Leave empty for both."
+    },
+    "stages": {
+      "title": "Notice stages",
+      "type": "array",
+      "editor": "select",
+      "items": { "type": "string", "enum": ["tender", "award", "planning"], "enumTitles": ["Tender (opportunities)", "Award (winners)", "Planning (pipeline / prior information)"] },
+      "prefill": ["tender"],
+      "description": "Which notice stages to return. Leave empty for all stages."
+    },
+    "keywords": {
+      "title": "Keywords",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Keep notices whose title or description contains any of these words (OR, case-insensitive). Example: cleaning, software.",
+      "prefill": ["software"]
+    },
+    "cpvCodes": {
+      "title": "CPV codes",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Common Procurement Vocabulary codes or prefixes, e.g. 72000000 or 72* (IT services), 45* (construction works)."
+    },
+    "regions": {
+      "title": "Regions",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Delivery region contains any of these, e.g. London, North West, Scotland, Wales."
+    },
+    "minValue": {
+      "title": "Minimum value (GBP)",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 0,
+      "description": "Keep notices with an estimated value at or above this amount."
+    },
+    "maxValue": {
+      "title": "Maximum value (GBP)",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 0,
+      "description": "Keep notices with an estimated value at or below this amount."
+    },
+    "onlyOpen": {
+      "title": "Only tenders still open",
+      "type": "boolean",
+      "default": false,
+      "description": "Keep only notices whose tender deadline is in the future."
+    },
+    "smeSuitableOnly": {
+      "title": "Only SME-suitable",
+      "type": "boolean",
+      "default": false,
+      "description": "Keep only notices flagged as suitable for small and medium-sized enterprises."
+    },
+    "publishedLastDays": {
+      "title": "Published in the last N days",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "default": 7,
+      "description": "Used when no start date is set. Default 7 days."
+    },
+    "publishedFrom": {
+      "title": "Published from (YYYY-MM-DD)",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Start of the publication date range (inclusive)."
+    },
+    "publishedTo": {
+      "title": "Published to (YYYY-MM-DD)",
+      "type": "string",
+      "editor": "textfield",
+      "description": "End of the publication date range (inclusive). Default: today."
+    },
+    "maxResults": {
+      "title": "Max results",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "default": 100,
+      "description": "Maximum number of notices to return (you pay per notice returned, not per notice scanned)."
+    }
+  }
+}

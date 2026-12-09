@@ -1,0 +1,91 @@
+{
+  "title": "EU Public Tenders (TED) Search",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "keywords": {
+      "title": "Keywords",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Full-text search, any of these words or phrases (OR), in any EU language. Example: cloud computing, cybersecurity.",
+      "prefill": ["software"]
+    },
+    "countries": {
+      "title": "Buyer countries (ISO 3-letter codes)",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Country of the contracting authority, ISO 3166 alpha-3: FRA, DEU, ESP, ITA, BEL, NLD, POL, IRL... Leave empty for all countries.",
+      "prefill": ["FRA", "BEL"]
+    },
+    "cpvCodes": {
+      "title": "CPV codes",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Common Procurement Vocabulary codes (8 digits). A trailing * matches the whole family, e.g. 72* (IT services), 45* (construction works)."
+    },
+    "contractNatures": {
+      "title": "Contract nature",
+      "type": "array",
+      "editor": "select",
+      "items": { "type": "string", "enum": ["works", "services", "supplies"], "enumTitles": ["Works", "Services", "Supplies"] },
+      "description": "Works, services and/or supplies. Leave empty for all."
+    },
+    "noticeCategories": {
+      "title": "Notice categories",
+      "type": "array",
+      "editor": "select",
+      "items": { "type": "string", "enum": ["competition", "award", "prior"], "enumTitles": ["Calls for competition (open tenders)", "Contract award notices (winners)", "Prior information notices"] },
+      "prefill": ["competition"],
+      "description": "Type of notice. Leave empty for all types (including corrections and modifications)."
+    },
+    "onlyOpen": {
+      "title": "Only tenders still open",
+      "type": "boolean",
+      "default": false,
+      "description": "Keep only notices whose tender submission deadline is today or later."
+    },
+    "publishedLastDays": {
+      "title": "Published in the last N days",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "default": 7,
+      "description": "Used when no date range is set. Default 7 days."
+    },
+    "publishedFrom": {
+      "title": "Published from (YYYY-MM-DD)",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Start of the publication date range (inclusive)."
+    },
+    "publishedTo": {
+      "title": "Published to (YYYY-MM-DD)",
+      "type": "string",
+      "editor": "textfield",
+      "description": "End of the publication date range (inclusive)."
+    },
+    "language": {
+      "title": "Preferred language for texts",
+      "type": "string",
+      "editor": "select",
+      "enum": ["eng", "fra", "deu", "spa", "ita", "nld", "pol", "por"],
+      "enumTitles": ["English", "French", "German", "Spanish", "Italian", "Dutch", "Polish", "Portuguese"],
+      "default": "eng",
+      "description": "Titles, buyer names and descriptions are returned in this language when TED has it, otherwise in the original language."
+    },
+    "expertQuery": {
+      "title": "Expert query (advanced)",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Optional raw TED expert query, e.g. buyer-country IN (DEU) AND classification-cpv IN (72*) AND publication-date>=20261201. When set, all filters above are ignored."
+    },
+    "maxResults": {
+      "title": "Max results",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "default": 100,
+      "description": "Maximum number of notices to return (you pay per notice)."
+    }
+  }
+}
