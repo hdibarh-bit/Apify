@@ -1,0 +1,10 @@
+{
+  "actorSpecification": 1,
+  "views": {
+    "overview": {
+      "title": "Awards",
+      "transformation": { "fields": ["awardId", "awardType", "recipientName", "recipientUei", "awardAmount", "awardingAgency", "awardingSubAgency", "naicsCode", "pscCode", "placeOfPerformanceState", "baseObligationDate", "endDate", "url"] },
+      "display": { "component": "table" }
+    }
+  }
+}

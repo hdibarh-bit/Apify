@@ -1,0 +1,12 @@
+{
+  "actorSpecification": 1,
+  "name": "us-federal-contract-awards",
+  "title": "US Federal Contract Awards (USAspending)",
+  "description": "Get U.S. federal government contract awards from the official USAspending.gov API: keywords, agencies, NAICS, PSC, state, amount, recipient, date range. Contracts and IDVs, award amounts, winners (UEI), links.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": { "dataset": "./dataset_schema.json" },
+  "output": "./output_schema.json"
+}

@@ -1,0 +1,12 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Output of US Federal Contract Awards",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Awards",
+      "description": "Contract awards extracted by this run (default dataset).",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

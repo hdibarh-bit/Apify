@@ -1,0 +1,12 @@
+{
+  "actorSpecification": 1,
+  "name": "australia-government-contracts",
+  "title": "Australian Government Contracts (AusTender)",
+  "description": "Get Australian Government contract notices from the official AusTender OCDS API: agency, supplier and ABN, value, UNSPSC, procurement method, contract dates. Filter by keyword, agency, supplier, value, date range.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": { "dataset": "./dataset_schema.json" },
+  "output": "./output_schema.json"
+}

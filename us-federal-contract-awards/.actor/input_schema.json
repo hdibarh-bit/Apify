@@ -1,0 +1,127 @@
+{
+  "title": "US Federal Contract Awards (USAspending)",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "keywords": {
+      "title": "Keywords",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Search award descriptions, recipient names and IDs (any of these words, at least 3 characters each). Example: cybersecurity, cloud.",
+      "prefill": ["cybersecurity"]
+    },
+    "awardingAgencies": {
+      "title": "Awarding agencies (top tier)",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Exact top-tier agency names, e.g. Department of Defense, Department of Health and Human Services, General Services Administration. Leave empty for all agencies."
+    },
+    "awardingSubAgencies": {
+      "title": "Awarding sub-agencies",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Exact sub-agency names, e.g. Department of the Army, Federal Aviation Administration, Centers for Medicare and Medicaid Services."
+    },
+    "naicsCodes": {
+      "title": "NAICS codes",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Industry codes (2 to 6 digits; shorter codes include all sub-codes). Example: 5415 (computer systems design), 236220 (commercial construction)."
+    },
+    "pscCodes": {
+      "title": "PSC codes",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Product and Service Codes, e.g. D399 (IT services), R425 (engineering support), 7030 (software)."
+    },
+    "states": {
+      "title": "Place of performance (US states)",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Two-letter state codes where the work is performed, e.g. VA, TX, CA."
+    },
+    "recipients": {
+      "title": "Recipient (contractor) names or UEIs",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Filter on the winning contractor: company name (partial match) or 12-character UEI."
+    },
+    "minAmount": {
+      "title": "Minimum award amount (USD)",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 0,
+      "description": "Keep only awards worth at least this amount."
+    },
+    "maxAmount": {
+      "title": "Maximum award amount (USD)",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 0,
+      "description": "Keep only awards worth at most this amount."
+    },
+    "awardTypes": {
+      "title": "Award types",
+      "type": "array",
+      "editor": "select",
+      "items": { "type": "string", "enum": ["contracts", "idvs"], "enumTitles": ["Contracts (definitive, purchase orders, delivery orders, BPA calls)", "IDVs (IDIQ, GWAC, BPA, FSS vehicles)"] },
+      "prefill": ["contracts"],
+      "description": "Contracts and/or indefinite delivery vehicles. Default: contracts."
+    },
+    "lastDays": {
+      "title": "Activity in the last N days",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "default": 30,
+      "description": "Used when no date range is set. Default 30 days."
+    },
+    "dateFrom": {
+      "title": "Date from (YYYY-MM-DD)",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Start of the period (inclusive). Earliest supported: 2007-10-01."
+    },
+    "dateTo": {
+      "title": "Date to (YYYY-MM-DD)",
+      "type": "string",
+      "editor": "textfield",
+      "description": "End of the period (inclusive). Default: today."
+    },
+    "dateType": {
+      "title": "Date applies to",
+      "type": "string",
+      "editor": "select",
+      "enum": ["action_date", "new_awards_only", "last_modified_date"],
+      "enumTitles": ["Any transaction in the period (default)", "New awards only (signed in the period)", "Last modified in the period"],
+      "default": "action_date",
+      "description": "Which date the period filters on. Use 'New awards only' for fresh contract wins."
+    },
+    "sortBy": {
+      "title": "Sort by",
+      "type": "string",
+      "editor": "select",
+      "enum": ["amount", "date", "modified"],
+      "enumTitles": ["Award amount", "Award date", "Last modified"],
+      "default": "amount",
+      "description": "Sort order of the results."
+    },
+    "sortOrder": {
+      "title": "Sort direction",
+      "type": "string",
+      "editor": "select",
+      "enum": ["desc", "asc"],
+      "enumTitles": ["Descending", "Ascending"],
+      "default": "desc",
+      "description": "Descending = largest or newest first."
+    },
+    "maxResults": {
+      "title": "Max results",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "default": 100,
+      "description": "Maximum number of awards to return (you pay per award returned)."
+    }
+  }
+}

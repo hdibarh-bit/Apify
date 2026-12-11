@@ -1,0 +1,89 @@
+{
+  "title": "Australian Government Contracts (AusTender)",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "keywords": {
+      "title": "Keywords",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Keep contracts whose description or agency reference contains any of these words (case-insensitive). Example: software, cleaning.",
+      "prefill": ["software"]
+    },
+    "agencies": {
+      "title": "Agencies",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Part of the agency name, e.g. Defence, Home Affairs, Services Australia. Leave empty for all agencies."
+    },
+    "suppliers": {
+      "title": "Suppliers (name or ABN)",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Part of the supplier name (e.g. Deloitte) or exact 11-digit ABN."
+    },
+    "unspscCodes": {
+      "title": "UNSPSC codes",
+      "type": "array",
+      "editor": "stringList",
+      "description": "UNSPSC category prefixes, e.g. 43 (IT equipment and software), 80 (management services), 72 (construction). Trailing zeros are ignored: 43230000 = 4323*."
+    },
+    "procurementMethods": {
+      "title": "Procurement methods",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Keep only these methods (partial match): open, limited, prequalified."
+    },
+    "minValue": {
+      "title": "Minimum value (AUD)",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 0,
+      "description": "Keep only contracts worth at least this amount."
+    },
+    "maxValue": {
+      "title": "Maximum value (AUD)",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 0,
+      "description": "Keep only contracts worth at most this amount."
+    },
+    "dateType": {
+      "title": "Date applies to",
+      "type": "string",
+      "editor": "select",
+      "enum": ["contractPublished", "contractLastModified", "contractStart", "contractEnd"],
+      "enumTitles": ["Contract published (default)", "Contract last modified (incl. amendments)", "Contract start date", "Contract end date (find expiring contracts)"],
+      "default": "contractPublished",
+      "description": "Which date the period filters on. Use 'Contract end date' with a future range to find contracts expiring soon."
+    },
+    "lastDays": {
+      "title": "Last N days",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "default": 7,
+      "description": "Used when no date range is set. Default 7 days."
+    },
+    "dateFrom": {
+      "title": "Date from (YYYY-MM-DD)",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Start of the period (inclusive)."
+    },
+    "dateTo": {
+      "title": "Date to (YYYY-MM-DD)",
+      "type": "string",
+      "editor": "textfield",
+      "description": "End of the period (inclusive). Can be in the future for contract end dates."
+    },
+    "maxResults": {
+      "title": "Max results",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "default": 100,
+      "description": "Maximum number of contracts to return (you pay per contract returned, not per contract scanned)."
+    }
+  }
+}
