@@ -1,4 +1,4 @@
-# US Federal Contract Awards (USAspending)
+# USAspending Scraper: US Federal Contract Awards & Winners — official API
 
 Get **U.S. federal government contract awards** straight from the official **USAspending.gov API** (U.S. Department of the Treasury). Search by **keywords, awarding agency, sub-agency, NAICS, PSC, state, contractor name or UEI, amount range and date range**. Covers **contracts** (definitive contracts, purchase orders, delivery orders, BPA calls) and **IDVs** (IDIQ, GWAC, BPA, FSS).
 
@@ -13,6 +13,12 @@ Award ID, award type, **winning contractor** (name, UEI, city, state, country), 
 - **Lead generation** for B2B sellers targeting federal contractors (company-level data)
 - **Market sizing** for a NAICS code, an agency or a state
 - Feed a CRM, Google Sheet or BI dashboard on a schedule
+
+## How to use
+1. Click **Try for free** (an Apify account is all you need, no API key, no proxy).
+2. Set your filters in the input form, or paste the JSON input example below.
+3. Click **Start**. Results appear in the **Output** tab in seconds to a few minutes.
+4. Download them as **JSON, CSV, Excel, XML or HTML**, or **schedule** the Actor to get new results automatically.
 
 ## Input example
 ```json
@@ -68,7 +74,23 @@ Award ID, award type, **winning contractor** (name, UEI, city, state, country), 
 - Search starts at 2007-10-01 (USAspending limit).
 
 ## Pricing
-Pay per award returned (see the Pricing tab). No subscription, no start fee.
+**$1.80 per 1,000 awards** ($0.0018 each), pay per result, no subscription. Example: 100 awards cost about $0.18. You only pay for results returned, and you can cap spending with `maxResults`.
+
+## Integrations & API
+- Run it from the **Apify API**, the JavaScript or Python client, or as a tool for AI agents through the **Apify MCP server**.
+- Send results to **Google Sheets, Slack, email, Zapier, Make or n8n** with Apify integrations and webhooks.
+- Use **Schedules** to run it every day or every hour and get a fresh feed without any code.
+
+## FAQ
+**Is it legal to use this data?** The Actor only reads an official open-data source published for reuse. The source and its licence are listed in the section below.
+
+**Do I need an API key, a login or proxies?** No. The Actor calls the official source directly. You only need an Apify account.
+
+**How fresh is the data?** Each run queries the official source live, so you get what is published at the time of the run.
+
+**How much does a run cost?** $1.80 per 1,000 awards. Set `maxResults` to control the cost of each run.
+
+**Something is missing or not working?** Open an issue in the **Issues** tab and describe your input.
 
 ## Data source & licence
 USAspending.gov, U.S. Department of the Treasury. U.S. federal government data is in the public domain. Only company-level data is returned (no contact persons, no street addresses). This Actor is independent and not affiliated with or endorsed by the U.S. Government.
@@ -85,6 +107,8 @@ Récupérez les **contrats attribués par l'administration fédérale américain
 
 **Exemple d'entrée** : `{"keywords": ["cybersecurity"], "awardingAgencies": ["Department of Defense"], "minAmount": 100000, "dateType": "new_awards_only", "lastDays": 30}`
 
-**Tarif** : paiement au contrat renvoyé, sans abonnement ni frais de lancement.
+**Tarif** : **1.80 $ pour 1 000 attributions**, paiement au résultat, sans abonnement. Le paramètre `maxResults` plafonne le coût de chaque exécution.
+
+**Mode d'emploi** : cliquez sur *Try for free*, réglez les filtres, lancez avec *Start*, puis exportez en JSON, CSV ou Excel. Avec *Schedules*, l'Actor tourne chaque jour tout seul et les résultats peuvent partir vers Google Sheets, Slack, e-mail, Zapier, Make ou n8n. Aucune clé d'API ni proxy nécessaire.
 
 Source : USAspending.gov (Trésor américain), données du gouvernement fédéral dans le domaine public. Aucune donnée de contact nominative ni adresse postale. Actor indépendant, non affilié au gouvernement américain.

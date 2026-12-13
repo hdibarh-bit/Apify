@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "france-company-search",
-  "title": "France Company Search (SIRENE official data)",
-  "description": "Search French companies from the official SIRENE / Annuaire des Entreprises open data: filter by NAF code, department, postal code, headcount, revenue, RGE, Qualiopi. Legal entities only.",
+  "title": "SIRENE Scraper: French Companies, SIREN/SIRET & NAF",
+  "description": "Search and export French companies from official SIRENE open data (Annuaire des Entreprises): filter by NAF/APE code, department, postal code, headcount, revenue, RGE, Qualiopi, or bulk-enrich a SIREN/SIRET list. Legal entities only. $3 per 1,000 companies.",
   "version": "1.0",
   "buildTag": "latest",
   "input": "./input_schema.json",

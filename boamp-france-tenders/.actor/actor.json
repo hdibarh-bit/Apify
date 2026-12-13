@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "boamp-france-tenders",
-  "title": "BOAMP French Public Tenders",
-  "description": "Get French public procurement notices from BOAMP official open data: keywords, departments, works/services/supplies, open tenders only, deadlines, CPV codes, estimated value.",
+  "title": "BOAMP Scraper: French Public Tenders & Appels d'Offres",
+  "description": "Scrape French public tenders (appels d'offres, marchés publics) from BOAMP official open data: filter by keyword, department, works/services/supplies, notice type and buyer, keep open tenders only. Deadlines, CPV codes, estimated value, awardees. $3 per 1,000 notices.",
   "version": "1.0",
   "buildTag": "latest",
   "input": "./input_schema.json",

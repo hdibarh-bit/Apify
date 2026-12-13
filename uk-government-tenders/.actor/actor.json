@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "uk-government-tenders",
-  "title": "UK Government Tenders (Contracts Finder + Find a Tender)",
-  "description": "Get UK public sector tenders and contract awards from both official sources, Contracts Finder and Find a Tender (OCDS APIs): keywords, CPV codes, regions, value range, open tenders only, SME-suitable, winners.",
+  "title": "UK Tenders Scraper: Contracts Finder & Find a Tender",
+  "description": "Get UK government tenders and contract awards from both official sources in one run, Contracts Finder and Find a Tender (OCDS APIs): filter by keyword, CPV code, region, value, stage, open and SME-suitable only. Winners included. $4 per 1,000 notices.",
   "version": "1.0",
   "buildTag": "latest",
   "input": "./input_schema.json",

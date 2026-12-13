@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "ted-eu-tenders",
-  "title": "EU Public Tenders (TED) Search",
-  "description": "Get EU public procurement notices from the official TED API (27 EU countries + EEA): keywords, countries, CPV codes, works/services/supplies, open tenders only, deadlines, estimated value, award winners.",
+  "title": "TED Scraper: EU Public Tenders & Contract Awards",
+  "description": "Scrape EU public procurement notices from the official TED (Tenders Electronic Daily) API, 27 EU countries + EEA: filter by keyword, country, CPV code, works/services/supplies, open tenders only. Deadlines, estimated value, award winners. $2 per 1,000 notices.",
   "version": "1.0",
   "buildTag": "latest",
   "input": "./input_schema.json",

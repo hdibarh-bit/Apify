@@ -1,12 +1,14 @@
 {
   "actorSpecification": 1,
   "name": "canada-government-tenders",
-  "title": "Canada Government Tenders (CanadaBuys)",
-  "description": "Get Canadian federal government tenders from the official CanadaBuys open data feed: open and new tender notices, closing dates, UNSPSC, GSIN, categories, regions, buying departments, trade agreements, links. Keyword and category filters.",
+  "title": "CanadaBuys Scraper: Canada Government Tenders",
+  "description": "Get Canadian federal government tenders from the official CanadaBuys open data feed: open and new tender notices, closing dates, UNSPSC, GSIN, categories, regions, buying departments, trade agreements. Keyword and category filters. $3 per 1,000 tenders.",
   "version": "1.0",
   "buildTag": "latest",
   "input": "./input_schema.json",
   "dockerfile": "../Dockerfile",
-  "storages": { "dataset": "./dataset_schema.json" },
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
   "output": "./output_schema.json"
 }

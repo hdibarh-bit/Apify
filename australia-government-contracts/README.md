@@ -1,4 +1,4 @@
-# Australian Government Contracts (AusTender)
+# AusTender Scraper: Australian Government Contracts — official AusTender OCDS API
 
 Get **Australian Government contract notices** from the official **AusTender OCDS API** (Department of Finance). Every Commonwealth contract of AUD 10,000 or more is published here: who bought what, from which supplier, for how much, for how long.
 
@@ -13,6 +13,12 @@ Contract notice ID (CN), agency reference, description, **agency** and its ABN, 
 - **B2B lead generation**: companies (with ABN) that just won public contracts
 - **Market sizing** by UNSPSC category, agency or supplier
 - Daily feed into a CRM, Google Sheet or BI dashboard
+
+## How to use
+1. Click **Try for free** (an Apify account is all you need, no API key, no proxy).
+2. Set your filters in the input form, or paste the JSON input example below.
+3. Click **Start**. Results appear in the **Output** tab in seconds to a few minutes.
+4. Download them as **JSON, CSV, Excel, XML or HTML**, or **schedule** the Actor to get new results automatically.
 
 ## Input example
 ```json
@@ -62,7 +68,23 @@ Contract notice ID (CN), agency reference, description, **agency** and its ABN, 
 - Keyword and agency filters are applied after download, so you pay only for matches.
 
 ## Pricing
-Pay per contract returned (see the Pricing tab). No subscription, no start fee.
+**$2 per 1,000 contract notices** ($0.002 each), pay per result, no subscription. Example: 100 contract notices cost about $0.20. You only pay for results returned, and you can cap spending with `maxResults`.
+
+## Integrations & API
+- Run it from the **Apify API**, the JavaScript or Python client, or as a tool for AI agents through the **Apify MCP server**.
+- Send results to **Google Sheets, Slack, email, Zapier, Make or n8n** with Apify integrations and webhooks.
+- Use **Schedules** to run it every day or every hour and get a fresh feed without any code.
+
+## FAQ
+**Is it legal to use this data?** The Actor only reads an official open-data source published for reuse. The source and its licence are listed in the section below.
+
+**Do I need an API key, a login or proxies?** No. The Actor calls the official source directly. You only need an Apify account.
+
+**How fresh is the data?** Each run queries the official source live, so you get what is published at the time of the run.
+
+**How much does a run cost?** $2 per 1,000 contract notices. Set `maxResults` to control the cost of each run.
+
+**Something is missing or not working?** Open an issue in the **Issues** tab and describe your input.
 
 ## Data source & licence
 AusTender contract notices, Australian Government Department of Finance, licensed under Creative Commons Attribution 3.0 Australia (CC BY 3.0 AU). Source: AusTender (www.tenders.gov.au). Approach to Market (open tender) documents are not included. Only organisation-level data is returned: contact persons, emails, phone numbers and street addresses are removed. This Actor is independent and not affiliated with the Australian Government.
@@ -79,6 +101,8 @@ Récupérez les **avis de contrats attribués par le gouvernement fédéral aust
 
 **Exemple d'entrée** : `{"keywords": ["software"], "agencies": ["Defence"], "minValue": 50000, "lastDays": 7}`
 
-**Tarif** : paiement au contrat retenu (pas aux contrats parcourus), sans abonnement ni frais de lancement.
+**Tarif** : **2 $ pour 1 000 contrats**, paiement au résultat, sans abonnement. Le paramètre `maxResults` plafonne le coût de chaque exécution.
+
+**Mode d'emploi** : cliquez sur *Try for free*, réglez les filtres, lancez avec *Start*, puis exportez en JSON, CSV ou Excel. Avec *Schedules*, l'Actor tourne chaque jour tout seul et les résultats peuvent partir vers Google Sheets, Slack, e-mail, Zapier, Make ou n8n. Aucune clé d'API ni proxy nécessaire.
 
 Source : AusTender, ministère des Finances australien, licence CC BY 3.0 AU. Les documents d'appel d'offres (ATM) ne sont pas inclus. Aucune donnée de contact nominative ni adresse postale. Actor indépendant, non affilié au gouvernement australien.
