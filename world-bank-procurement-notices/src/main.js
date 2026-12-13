@@ -5,6 +5,7 @@ import { createClient } from './http.js';
 // Dataset "Procurement Notice" (World Bank Data Catalog 0037776), licensed CC BY 4.0.
 const API = 'https://search.worldbank.org/api/v2/procnotices';
 const PAGE = 100;
+const FIELDS = 'id,notice_type,noticedate,notice_lang_name,notice_status,submission_deadline_date,submission_deadline_time,project_ctry_name,project_id,project_name,bid_reference_no,bid_description,procurement_group,procurement_method_code,procurement_method_name,contact_organization,contact_ctry_name,submission_date,notice_text,regionname,sector';
 const EVENT = 'notice';
 
 const GROUPS = { GO: 'Goods', CW: 'Civil Works', CS: 'Consulting Services', NC: 'Non-consulting Services' };
@@ -25,8 +26,10 @@ const wbDate = (s) => {
     return m ? `${m[3]}-${MONTHS[m[2]] || '01'}-${m[1].padStart(2, '0')}` : (s ? String(s).slice(0, 10) : null);
 };
 const isoDay = (s) => (s ? String(s).slice(0, 10) : null);
-const decode = (s) => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
+const ENTITIES = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", ndash: '–', mdash: '—', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', hellip: '…', bull: '•', middot: '·', deg: '°', eacute: 'é', egrave: 'è', ecirc: 'ê', agrave: 'à', acirc: 'â', ccedil: 'ç', ocirc: 'ô', ucirc: 'û', icirc: 'î', iuml: 'ï', euml: 'ë', uuml: 'ü', ouml: 'ö', auml: 'ä', aacute: 'á', iacute: 'í', oacute: 'ó', uacute: 'ú', ntilde: 'ñ', Eacute: 'É', Agrave: 'À', laquo: '«', raquo: '»', euro: '€', copy: '©', reg: '®', trade: '™', times: '×' };
+const decode = (s) => s.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&([a-zA-Z]+);/g, (m, n) => ENTITIES[n] ?? m);
 const scrub = (s) => (s == null ? s : String(s)
     .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[email removed]')
     .replace(/(\+?\(?\d[\d ().-]{8,}\d)/g, (m) => (m.replace(/\D/g, '').length >= 9 ? '[phone removed]' : m))
@@ -131,7 +134,7 @@ try {
     const types = list(input.noticeTypes).map((t) => TYPES[t] || t);
     const groups = list(input.procurementGroups).map((g) => g.toUpperCase());
     const keywords = list(input.keywords).join(' ');
-    const base = { format: 'json', rows: String(PAGE), srt: 'submission_date', order: 'desc' };
+    const base = { format: 'json', rows: String(PAGE), srt: 'submission_date', order: 'desc', fl: FIELDS };
     if (keywords) base.qterm = keywords;
     if (types.length === 1) base.notice_type = types[0];
     if (groups.length === 1) base.procurement_group = groups[0];
