@@ -11,7 +11,9 @@ Un dossier par Actor. Chaque dossier est un Actor Apify autonome (SDK Apify JS, 
 | `uk-government-tenders` | UK Government Tenders | API OCDS Contracts Finder + Find a Tender (Cabinet Office) | Open Government Licence v3.0 |
 | `us-federal-contract-awards` | US Federal Contract Awards (USAspending) | API officielle USAspending.gov (Trésor US) | Domaine public (données fédérales US) |
 | `australia-government-contracts` | Australian Government Contracts (AusTender) | API OCDS AusTender (Department of Finance) | CC BY 3.0 AU |
+| `world-bank-procurement-notices` | World Bank Procurement Notices & Contract Awards | API de recherche Banque mondiale (jeu « Procurement Notice ») | CC BY 4.0 |
+| `canada-government-tenders` | Canada Government Tenders (CanadaBuys) | Flux open data CanadaBuys (SPAC) | Licence du gouvernement ouvert – Canada |
 
-Règles : données non personnelles uniquement, aucun contournement (login, paywall, CAPTCHA), aucun secret dans ce dépôt. Monétisation pay-per-event : un événement par résultat (`apify-default-dataset-item` pour france-company-search, `tender` pour BOAMP, TED et UK, `announcement` pour BODACC, `award` pour USAspending, `contract` pour AusTender), facturé via `Actor.pushData(item, eventName)`.
+Règles : données non personnelles uniquement, aucun contournement (login, paywall, CAPTCHA), aucun secret dans ce dépôt. Monétisation pay-per-event : un événement par résultat (`apify-default-dataset-item` pour france-company-search, `tender` pour BOAMP, TED et UK, `announcement` pour BODACC, `award` pour USAspending, `contract` pour AusTender, `notice` pour la Banque mondiale, `tender` pour CanadaBuys), facturé via `Actor.pushData(item, eventName)`.
 
 Test local : `cd <dossier> && npm install && ACTOR_TEST_PAY_PER_EVENT=true npm start` (entrée dans `storage/key_value_stores/default/INPUT.json`).

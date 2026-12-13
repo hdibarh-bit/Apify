@@ -1,0 +1,12 @@
+{
+  "actorSpecification": 1,
+  "name": "world-bank-procurement-notices",
+  "title": "World Bank Procurement Notices & Contract Awards",
+  "description": "Get World Bank-financed procurement notices from the official World Bank API: invitations for bids, expressions of interest, general procurement notices and contract awards with winners and signed prices. Filter by country, keywords, type, procurement group.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": { "dataset": "./dataset_schema.json" },
+  "output": "./output_schema.json"
+}

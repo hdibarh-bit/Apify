@@ -1,0 +1,81 @@
+{
+  "title": "Canada Government Tenders (CanadaBuys)",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "source": {
+      "title": "Notices to search",
+      "type": "string",
+      "editor": "select",
+      "enum": ["open", "new", "2026-2027", "2025-2026", "2024-2025", "2023-2024", "2022-2023"],
+      "enumTitles": ["Currently open tenders (default)", "New tenders published today", "All notices, fiscal year 2026-2027", "All notices, fiscal year 2025-2026", "All notices, fiscal year 2024-2025", "All notices, fiscal year 2023-2024", "All notices, fiscal year 2022-2023"],
+      "default": "open",
+      "description": "Which CanadaBuys file to search. 'Currently open' is the best choice for bid monitoring; fiscal years (April to March) include closed, cancelled and awarded notices for research."
+    },
+    "keywords": {
+      "title": "Keywords",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Keep tenders whose title, description or commodity description contains any of these words (English or French, accents ignored). Example: software, cybersecurity, construction.",
+      "prefill": ["software"]
+    },
+    "procurementCategories": {
+      "title": "Procurement categories",
+      "type": "array",
+      "editor": "select",
+      "items": { "type": "string", "enum": ["CNST", "GD", "SRV", "SRVTGD"], "enumTitles": ["Construction", "Goods", "Services", "Services related to goods"] },
+      "description": "Keep only these categories. Leave empty for all."
+    },
+    "unspscPrefixes": {
+      "title": "UNSPSC code prefixes",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Keep tenders whose UNSPSC code starts with one of these prefixes, e.g. 43 (IT equipment), 81 (engineering and IT services), 72 (construction)."
+    },
+    "regionsOfDelivery": {
+      "title": "Regions of delivery",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Keep tenders delivered in one of these regions (partial match), e.g. Ontario, Quebec, British Columbia, National Capital Region."
+    },
+    "contractingEntities": {
+      "title": "Buying departments",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Keep tenders whose contracting or end-user entity contains one of these names, e.g. National Defence, Public Services and Procurement Canada, Shared Services Canada."
+    },
+    "noticeTypes": {
+      "title": "Notice types",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Keep these notice types (partial match), e.g. Request for Proposal, Invitation to Tender, Advance Contract Award Notice, Request for Information."
+    },
+    "publishedLastDays": {
+      "title": "Published in the last N days",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "description": "Keep only notices published in the last N days. Leave empty for no limit."
+    },
+    "closingAfter": {
+      "title": "Closing on or after (YYYY-MM-DD)",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Keep only tenders closing on or after this date, e.g. to skip tenders closing too soon to answer."
+    },
+    "includeFrench": {
+      "title": "Include French fields",
+      "type": "boolean",
+      "default": false,
+      "description": "Add the French title, description, buyer name and UNSPSC descriptions (bilingual output)."
+    },
+    "maxResults": {
+      "title": "Max results",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "default": 100,
+      "description": "Maximum number of tenders to return, newest first (you pay per tender returned)."
+    }
+  }
+}

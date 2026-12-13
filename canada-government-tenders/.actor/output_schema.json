@@ -1,0 +1,12 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Output of Canada Government Tenders",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Tenders",
+      "description": "Tender notices extracted by this run (default dataset).",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

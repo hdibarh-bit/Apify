@@ -1,0 +1,10 @@
+{
+  "actorSpecification": 1,
+  "views": {
+    "overview": {
+      "title": "Notices",
+      "transformation": { "fields": ["noticeId", "noticeType", "noticeDate", "submissionDeadline", "country", "title", "procurementGroup", "procurementMethod", "buyerOrganization", "projectName", "awardedBidders", "url"] },
+      "display": { "component": "table" }
+    }
+  }
+}
