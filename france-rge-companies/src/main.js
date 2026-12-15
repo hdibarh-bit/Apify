@@ -102,6 +102,7 @@ await Actor.init();
 try {
     const input = (await Actor.getInput()) || {};
     const maxResults = Math.max(1, Number(input.maxResults) || 100);
+    const includeForeign = input.includeForeign === true;
     const qs = buildQs(input);
     const q = String(input.search || '').trim();
     log.info(`Query: ${qs || '(all)'}${q ? ` ; full-text: ${q}` : ''}`);
@@ -127,6 +128,7 @@ try {
         if (rows === 0) log.info(`${data.total ?? '?'} qualification rows match.`);
         for (const r of data.results || []) {
             rows++;
+            if (!includeForeign && isForeign(r)) continue;
             if (current && current.ademeId !== (r.siret || null)) { await flush(); if (stop) break; }
             if (!current) current = newCompany(r);
             addQualification(current, r);

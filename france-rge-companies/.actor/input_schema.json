@@ -64,6 +64,12 @@
       "default": false,
       "description": "Keep only qualifications flagged by ADEME as open to private homeowners (eligible to MaPrimeRénov' and energy saving certificates)."
     },
+    "includeForeign": {
+      "title": "Include foreign companies",
+      "type": "boolean",
+      "default": false,
+      "description": "Also return RGE-certified firms based outside France (no SIRET, flagged foreignCompany)."
+    },
     "validOnly": {
       "title": "Valid qualifications only",
       "type": "boolean",
