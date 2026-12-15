@@ -5,7 +5,7 @@ Get the **French RGE-certified companies** ("Reconnu Garant de l'Environnement")
 Unlike the raw file (one line per qualification), this Actor returns **one row per company with all its qualifications**, certifying bodies and the **next expiry date**. No scraping, no proxy, no login: fast and reliable.
 
 ## What you get
-SIRET, SIREN, company name, establishment address, postal code, city, département, latitude / longitude, website, **work categories**, **domains** (e.g. "Pompe à chaleur : chauffage", "Isolation des murs par l'extérieur"), **certifying bodies** (Qualibat, Qualit'EnR, Qualifelec, OPQIBI, CNOA…), whether the company works for private homeowners, number of qualifications, **next expiry date**, and the detailed list of qualifications (code, name, certificate, domain, body, valid from / to, certificate URL).
+SIRET, SIREN (empty for foreign firms, flagged `foreignCompany`), company name, establishment address, postal code, city, département, latitude / longitude, website, **work categories**, **domains** (e.g. "Pompe à chaleur : chauffage", "Isolation des murs par l'extérieur"), **certifying bodies** (Qualibat, Qualit'EnR, Qualifelec, OPQIBI, CNOA…), whether the company works for private homeowners, number of qualifications, **next expiry date**, and the detailed list of qualifications (code, name, certificate, domain, body, valid from / to, certificate URL).
 
 ## Use cases
 - **B2B prospecting**: heat pump, solar or insulation installers in a region for manufacturers and distributors
@@ -37,6 +37,8 @@ SIRET, SIREN, company name, establishment address, postal code, city, départeme
 {
   "siret": "84875395000049",
   "siren": "848753950",
+  "ademeId": "84875395000049",
+  "foreignCompany": false,
   "companyName": "SOCIETE NATIONALE D'ISOLATION THERMIQUE",
   "address": "138 Boulevard Haussmann",
   "postalCode": "75008",

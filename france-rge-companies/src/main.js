@@ -46,15 +46,22 @@ export function buildQs(input) {
     return parts.join(' AND ');
 }
 
+// Foreign firms have no real SIRET: ADEME uses placeholder identifiers starting with 000000000 and postal code 00000.
+const isForeign = (r) => /^0{9}/.test(String(r.siret || '')) || r.code_postal === '00000';
+
 function newCompany(r) {
+    const foreign = isForeign(r);
+    const cp = foreign ? null : r.code_postal || null;
     return {
-        siret: r.siret || null,
-        siren: r.siret ? String(r.siret).slice(0, 9) : null,
+        siret: foreign ? null : r.siret || null,
+        siren: !foreign && r.siret ? String(r.siret).slice(0, 9) : null,
+        ademeId: r.siret || null,
+        foreignCompany: foreign,
         companyName: r.nom_entreprise || null,
         address: r.adresse || null,
-        postalCode: r.code_postal || null,
+        postalCode: cp,
         city: r.commune || null,
-        department: r.code_postal ? (String(r.code_postal).startsWith('97') ? String(r.code_postal).slice(0, 3) : String(r.code_postal).slice(0, 2)) : null,
+        department: cp ? (cp.startsWith('97') ? cp.slice(0, 3) : cp.slice(0, 2)) : null,
         latitude: Number.isFinite(r.latitude) ? r.latitude : null,
         longitude: Number.isFinite(r.longitude) ? r.longitude : null,
         website: r.site_internet || null,
@@ -120,7 +127,7 @@ try {
         if (rows === 0) log.info(`${data.total ?? '?'} qualification rows match.`);
         for (const r of data.results || []) {
             rows++;
-            if (current && current.siret !== (r.siret || null)) { await flush(); if (stop) break; }
+            if (current && current.ademeId !== (r.siret || null)) { await flush(); if (stop) break; }
             if (!current) current = newCompany(r);
             addQualification(current, r);
         }
