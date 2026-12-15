@@ -68,7 +68,8 @@
       "editor": "number",
       "minimum": 1,
       "prefill": 30,
-      "description": "Ignored if a date range is set."
+      "default": 30,
+      "description": "Ignored if a date range is set. Defaults to 30 when no other filter is given."
     },
     "publishedFrom": {
       "title": "Published from (YYYY-MM-DD)",
