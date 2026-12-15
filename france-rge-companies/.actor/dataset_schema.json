@@ -1,0 +1,10 @@
+{
+  "actorSpecification": 1,
+  "views": {
+    "overview": {
+      "title": "RGE companies",
+      "transformation": { "fields": ["siret", "companyName", "postalCode", "city", "website", "workCategories", "domains", "qualificationBodies", "qualificationsCount", "nextExpiry", "worksForIndividuals"] },
+      "display": { "component": "table" }
+    }
+  }
+}

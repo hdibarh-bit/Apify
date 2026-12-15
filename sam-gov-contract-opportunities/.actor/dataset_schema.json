@@ -1,0 +1,10 @@
+{
+  "actorSpecification": 1,
+  "views": {
+    "overview": {
+      "title": "Opportunities",
+      "transformation": { "fields": ["title", "noticeType", "solicitationNumber", "department", "subTier", "naicsCode", "pscCode", "setAside", "postedDate", "responseDeadline", "placeOfPerformanceState", "awardeeName", "awardAmount", "url"] },
+      "display": { "component": "table" }
+    }
+  }
+}

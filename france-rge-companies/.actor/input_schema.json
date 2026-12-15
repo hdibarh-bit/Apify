@@ -1,0 +1,82 @@
+{
+  "title": "France RGE Certified Companies (ADEME)",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "search": {
+      "title": "Full-text search",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Words searched in company name, qualification, certificate and domain, e.g. pompe à chaleur, isolation, photovoltaïque, audit.",
+      "prefill": "pompe à chaleur"
+    },
+    "departments": {
+      "title": "Départements",
+      "type": "array",
+      "editor": "stringList",
+      "description": "French département codes, e.g. 75, 69, 13, 2A, 971. Leave empty for all of France.",
+      "prefill": ["69"]
+    },
+    "postalCodes": {
+      "title": "Postal codes",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Full 5-digit postal codes (exact) or prefixes (e.g. 750 for Paris 1-9)."
+    },
+    "cities": {
+      "title": "Cities (communes)",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Exact commune names as written by ADEME, e.g. LYON, MARSEILLE, BORDEAUX."
+    },
+    "workCategories": {
+      "title": "Work categories",
+      "type": "array",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["efficiency", "renewables", "studies", "global"],
+        "enumTitles": ["Energy efficiency works (insulation, windows, heating…)", "Renewable energy installations (heat pumps, solar, wood…)", "Energy studies (audits, design offices)", "Global renovation (architects, bundled works)"]
+      },
+      "description": "ADEME's top-level categories. Leave empty for all."
+    },
+    "domains": {
+      "title": "Domains (exact ADEME labels)",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Exact domain labels, e.g. Pompe à chaleur : chauffage, Isolation des murs par l'extérieur, Panneaux solaires photovoltaïques, Architecte. Use full-text search if unsure."
+    },
+    "qualificationBodies": {
+      "title": "Qualification bodies",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Certifying body codes, e.g. qualibat, qualitenr, qualifelec, opqibi, cnoa, certibat."
+    },
+    "sirets": {
+      "title": "SIRET or SIREN",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Check specific companies: 14-digit SIRET (exact) or 9-digit SIREN (all establishments)."
+    },
+    "individualCustomersOnly": {
+      "title": "Works for individual customers",
+      "type": "boolean",
+      "default": false,
+      "description": "Keep only qualifications flagged by ADEME as open to private homeowners (eligible to MaPrimeRénov' and energy saving certificates)."
+    },
+    "validOnly": {
+      "title": "Valid qualifications only",
+      "type": "boolean",
+      "default": true,
+      "description": "Skip qualifications whose end date is in the past."
+    },
+    "maxResults": {
+      "title": "Max companies",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "default": 100,
+      "description": "Maximum number of companies to return (you pay per company; all its qualifications are included)."
+    }
+  }
+}

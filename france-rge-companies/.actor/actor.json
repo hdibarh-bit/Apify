@@ -1,0 +1,14 @@
+{
+  "actorSpecification": 1,
+  "name": "france-rge-companies",
+  "title": "RGE Scraper: French Certified Energy Renovation Companies",
+  "description": "Get French RGE-certified companies from ADEME's official open data: heat pumps, insulation, solar, audits. Filter by département, city, domain, body. One row per company with all qualifications and expiry dates. $2 per 1,000 companies.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "output": "./output_schema.json"
+}
