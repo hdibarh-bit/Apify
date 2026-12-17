@@ -20,7 +20,9 @@ try {
     const maxResults = Math.max(1, Number(input.maxResults) || 100);
     const lastDays = Math.min(60, Math.max(1, Number(input.lastDays) || 2));
     const maxPages = Math.max(1, Number(input.maxFeedPages) || 30);
-    const cutoff = new Date(Date.now() - lastDays * 86400000).toISOString();
+    // The official feeds are published in batches and can lag a few days behind real time, so the
+    // period is counted back from the newest update found in each feed, not from the current time.
+    const DAY = 86400000;
     const sources = list(input.sources).filter((s) => FEEDS[s]);
     const keywords = list(input.keywords).map(norm);
     const statuses = list(input.statuses).map((s) => s.toUpperCase());
@@ -50,7 +52,7 @@ try {
     };
 
     const call = createClient({ minIntervalMs: 800, log });
-    const state = (sources.length ? sources : Object.keys(FEEDS)).map((s) => ({ source: s, url: FEEDS[s], pages: 0, done: false }));
+    const state = (sources.length ? sources : Object.keys(FEEDS)).map((s) => ({ source: s, url: FEEDS[s], pages: 0, done: false, cutoff: null }));
     const seen = new Set();
     let pushed = 0;
     let scanned = 0;
@@ -66,8 +68,12 @@ try {
             s.url = next;
             let older = false;
             for (const e of entries) {
-                const updated = typeof e.updated === 'string' ? e.updated : null;
-                if (updated && new Date(updated).toISOString() < cutoff) { older = true; continue; }
+                const ts = typeof e.updated === 'string' ? Date.parse(e.updated) : NaN;
+                if (Number.isFinite(ts) && s.cutoff === null) {
+                    s.cutoff = ts - lastDays * DAY;
+                    log.info(`${s.source}: newest update ${new Date(ts).toISOString()}, reading back to ${new Date(s.cutoff).toISOString()}`);
+                }
+                if (Number.isFinite(ts) && ts < s.cutoff) { older = true; continue; }
                 const id = typeof e.id === 'string' ? e.id : null;
                 if (!id || seen.has(id)) continue; // keep the latest version of each tender only
                 seen.add(id);

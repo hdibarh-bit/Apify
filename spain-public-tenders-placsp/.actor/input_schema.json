@@ -69,7 +69,7 @@
       "minimum": 1,
       "maximum": 60,
       "default": 2,
-      "description": "Only tenders published or updated in the last N days (newest first). Each feed page covers a few hours, so long periods read many pages."
+      "description": "Only tenders published or updated during the last N days covered by the official feeds (newest first). The feeds are published in batches and can lag a few days behind real time. Long periods read many feed pages."
     },
     "maxFeedPages": {
       "title": "Max feed pages per source",

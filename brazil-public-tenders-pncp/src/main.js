@@ -105,13 +105,20 @@ try {
     let stop = false;
     for (const uf of stateLoop) {
         for (const mod of modLoop) {
-            for (let page = 1; !stop; page++) {
-                if (++pages > MAX_PAGES) { log.warning(`Page cap (${MAX_PAGES}) reached, narrow the filters for more.`); stop = true; break; }
+            // The API returns the oldest processes first: read the last page first to get the newest first.
+            const query = async (page) => {
+                if (++pages > MAX_PAGES) { log.warning(`Page cap (${MAX_PAGES}) reached, narrow the filters for more.`); stop = true; return null; }
                 const qs = new URLSearchParams({ ...base, pagina: String(page), tamanhoPagina: String(PAGE) });
                 if (uf) qs.set('uf', uf);
                 if (mod) qs.set('codigoModalidadeContratacao', String(mod));
-                const data = await call(`${endpoint}?${qs}`);
-                const rows = data?.data || [];
+                return call(`${endpoint}?${qs}`);
+            };
+            const first = await query(1);
+            const total = Number(first?.totalPaginas || 0);
+            for (let page = total; !stop && page >= 1; page--) {
+                const data = page === 1 ? first : await query(page);
+                if (!data) break;
+                const rows = [...(data.data || [])].reverse();
                 for (const r of rows) {
                     scanned++;
                     if (seen.has(r.numeroControlePNCP)) continue;
@@ -126,13 +133,12 @@ try {
                     if (res?.eventChargeLimitReached) { log.info('Max charge reached, stopping.'); stop = true; break; }
                     if (pushed >= maxResults) { stop = true; break; }
                 }
-                if (!rows.length || !data || Number(data.paginasRestantes) <= 0 || page >= Number(data.totalPaginas || 0)) break;
             }
             if (stop) break;
         }
         if (stop) break;
     }
-    log.info(`Done. Tenders saved: ${pushed} (scanned ${scanned}).`);
+    log.info(`Done. Tenders saved: ${pushed} (scanned ${scanned}, newest first).`);
     if (pushed === 0) log.warning('No tender matched. Widen the period, remove keywords or check the state codes (e.g. SP, RJ).');
 } catch (err) {
     log.exception(err, 'Run failed');
