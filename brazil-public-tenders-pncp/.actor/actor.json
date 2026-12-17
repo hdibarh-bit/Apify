@@ -1,0 +1,14 @@
+{
+  "actorSpecification": 1,
+  "name": "brazil-public-tenders-pncp",
+  "title": "PNCP Scraper: Brazil Public Tenders (Licitações) API",
+  "description": "Get Brazilian public tenders (licitações) from the official PNCP API: open tenders accepting proposals or all processes published in a period, every modality (pregão, concorrência, dispensa...). Filter by state, city, buyer CNPJ, keyword, value. $1 per 1,000 tenders.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "output": "./output_schema.json"
+}

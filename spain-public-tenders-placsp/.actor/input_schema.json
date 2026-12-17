@@ -1,0 +1,92 @@
+{
+  "title": "Spain Public Tenders (PLACSP)",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "keywords": {
+      "title": "Keywords",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Keep only tenders whose title (or a lot title) contains at least one of these words, accents and case ignored. Example: software, limpieza, obras. Leave empty for all.",
+      "prefill": ["servicio"]
+    },
+    "statuses": {
+      "title": "Status",
+      "type": "array",
+      "editor": "select",
+      "items": { "type": "string", "enum": ["PUB", "PRE", "EV", "ADJ", "RES", "ANUL"], "enumTitles": ["Open for bids (en plazo)", "Prior notice (anuncio previo)", "Under evaluation (pendiente de adjudicación)", "Awarded (adjudicada)", "Resolved / contract signed (resuelta)", "Cancelled (anulada)"] },
+      "description": "Keep only tenders in these statuses. Choose \"Open for bids\" to find business opportunities. Leave empty for all statuses."
+    },
+    "contractTypes": {
+      "title": "Contract types",
+      "type": "array",
+      "editor": "select",
+      "items": { "type": "string", "enum": ["1", "2", "3", "22", "32", "7", "8", "50", "999"], "enumTitles": ["Supplies (suministros)", "Services (servicios)", "Works (obras)", "Services concession", "Works concession", "Special administrative", "Private", "Patrimonial", "Other"] },
+      "description": "Keep only these contract types. Leave empty for all."
+    },
+    "cpvPrefixes": {
+      "title": "CPV code prefixes",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Keep only tenders with at least one CPV code starting with one of these prefixes, e.g. 72 (IT services), 45 (construction), 3312 (medical equipment). Leave empty for all."
+    },
+    "regions": {
+      "title": "Regions / provinces",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Keep only tenders whose place of performance, NUTS code or buyer hierarchy contains one of these, e.g. Madrid, Andalucía, Cataluña, Valencia, ES51. Leave empty for all of Spain."
+    },
+    "buyerContains": {
+      "title": "Buyer name contains",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Optional text that must appear in the contracting authority name, e.g. Ayuntamiento de Madrid, Servicio Andaluz de Salud, ADIF."
+    },
+    "minValue": {
+      "title": "Minimum budget (EUR, excl. VAT)",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 0,
+      "description": "Keep only tenders with a budget (excluding VAT) of at least this amount. Leave empty for all."
+    },
+    "awardedOnly": {
+      "title": "Only tenders awarded to a company",
+      "type": "boolean",
+      "default": false,
+      "description": "Keep only tenders with at least one award to a company (winner name, tax ID and amount)."
+    },
+    "sources": {
+      "title": "Sources",
+      "type": "array",
+      "editor": "select",
+      "items": { "type": "string", "enum": ["placsp", "aggregated"], "enumTitles": ["Plataforma de Contratación del Sector Público (national, local and other buyers)", "Aggregated regional platforms (Catalonia, Madrid, Basque Country, Andalusia, Galicia, ...)"] },
+      "description": "Official feeds to read. Leave empty for both."
+    },
+    "lastDays": {
+      "title": "Updated in the last N days",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 60,
+      "default": 2,
+      "description": "Only tenders published or updated in the last N days (newest first). Each feed page covers a few hours, so long periods read many pages."
+    },
+    "maxFeedPages": {
+      "title": "Max feed pages per source",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 500,
+      "default": 30,
+      "description": "Safety limit on the number of official feed files read per source (about 300-500 updates each). Raise it for long periods with strict filters."
+    },
+    "maxResults": {
+      "title": "Max results",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "default": 100,
+      "description": "Maximum number of tenders to return (you pay per tender returned)."
+    }
+  }
+}

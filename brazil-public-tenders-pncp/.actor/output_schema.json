@@ -1,0 +1,12 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Output of Brazil Public Tenders (PNCP)",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Tenders",
+      "description": "Public procurement processes (licitações) extracted by this run (default dataset).",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

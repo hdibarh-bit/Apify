@@ -1,0 +1,12 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Output of Spain Public Tenders (PLACSP)",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Tenders",
+      "description": "Spanish public tenders extracted by this run (default dataset).",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

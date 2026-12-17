@@ -1,0 +1,14 @@
+{
+  "actorSpecification": 1,
+  "name": "spain-public-tenders-placsp",
+  "title": "Spain Tenders Scraper: Licitaciones PLACSP & Awards",
+  "description": "Get Spanish public tenders (licitaciones) from the official open data of the Plataforma de Contratación del Sector Público: open tenders, deadlines, budgets, CPV, buyers, documents, awards with winning companies and amounts. $2 per 1,000 tenders, no start fee.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "output": "./output_schema.json"
+}

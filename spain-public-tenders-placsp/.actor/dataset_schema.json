@@ -1,0 +1,10 @@
+{
+  "actorSpecification": 1,
+  "views": {
+    "overview": {
+      "title": "Tenders",
+      "transformation": { "fields": ["folderId", "title", "status", "contractType", "procedure", "budgetExclTax", "cpvCodes", "region", "submissionDeadline", "buyerName", "awards", "updatedAt", "url"] },
+      "display": { "component": "table" }
+    }
+  }
+}

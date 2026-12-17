@@ -1,0 +1,10 @@
+{
+  "name": "spain-public-tenders-placsp",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "main": "src/main.js",
+  "engines": { "node": ">=20" },
+  "dependencies": { "apify": "^3.4.0", "fast-xml-parser": "^4.5.0" },
+  "scripts": { "start": "node src/main.js" }
+}

@@ -1,0 +1,81 @@
+{
+  "title": "Brazil Public Tenders (PNCP)",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "What to fetch",
+      "type": "string",
+      "editor": "select",
+      "enum": ["open", "published"],
+      "enumTitles": ["Open tenders still accepting proposals", "All processes published in a date range"],
+      "default": "open",
+      "description": "\"open\": tenders whose proposal period is still running (best for finding business). \"published\": every procurement process published on PNCP in the chosen period, including direct purchases (dispensa, inexigibilidade)."
+    },
+    "keywords": {
+      "title": "Keywords",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Keep only processes whose object (objeto da compra) contains at least one of these words, accents ignored. Example: software, ambulância, merenda. Leave empty for all.",
+      "prefill": ["software"]
+    },
+    "states": {
+      "title": "States (UF)",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Two-letter state codes, e.g. SP, RJ, MG, DF. Leave empty for all of Brazil."
+    },
+    "modalities": {
+      "title": "Modalities",
+      "type": "array",
+      "editor": "select",
+      "items": { "type": "string", "enum": ["6", "7", "4", "5", "8", "9", "12", "1", "13", "2", "3", "10", "11"], "enumTitles": ["Pregão eletrônico", "Pregão presencial", "Concorrência eletrônica", "Concorrência presencial", "Dispensa de licitação", "Inexigibilidade", "Credenciamento", "Leilão eletrônico", "Leilão presencial", "Diálogo competitivo", "Concurso", "Manifestação de interesse", "Pré-qualificação"] },
+      "description": "Procurement modalities to include. Leave empty for all modalities."
+    },
+    "lastDays": {
+      "title": "Published in the last N days (mode \"published\")",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 365,
+      "default": 3,
+      "description": "For mode \"published\": processes published on PNCP in the last N days (today included)."
+    },
+    "closingWithinDays": {
+      "title": "Proposal deadline within N days (mode \"open\")",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 365,
+      "default": 60,
+      "description": "For mode \"open\": tenders whose proposal deadline falls within the next N days."
+    },
+    "cityIbgeCode": {
+      "title": "City IBGE code",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Optional 7-digit IBGE municipality code, e.g. 3550308 for São Paulo."
+    },
+    "buyerCnpj": {
+      "title": "Buyer CNPJ",
+      "type": "string",
+      "editor": "textfield",
+      "description": "Optional CNPJ (14 digits) of the public buyer, to follow one agency or municipality."
+    },
+    "minValue": {
+      "title": "Minimum estimated value (BRL)",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 0,
+      "description": "Keep only processes with an estimated total value of at least this amount in reais. Processes without a published value are excluded when this is set."
+    },
+    "maxResults": {
+      "title": "Max results",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "default": 100,
+      "description": "Maximum number of tenders to return (you pay per tender returned)."
+    }
+  }
+}

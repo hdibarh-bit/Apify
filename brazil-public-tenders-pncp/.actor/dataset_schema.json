@@ -1,0 +1,10 @@
+{
+  "actorSpecification": 1,
+  "views": {
+    "overview": {
+      "title": "Tenders",
+      "transformation": { "fields": ["pncpId", "object", "modality", "status", "buyerName", "state", "city", "estimatedValue", "publishedAt", "proposalOpening", "proposalDeadline", "url"] },
+      "display": { "component": "table" }
+    }
+  }
+}
