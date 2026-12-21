@@ -18,6 +18,13 @@ export function keywordMatcher(keywords) {
     return (...texts) => { const hay = norm(texts.filter(Boolean).join(' ')); return res.some((re) => re.test(hay)); };
 }
 
+// Decode the few HTML entities some feeds leave in text fields.
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+export const decode = (s) => (s == null ? s : String(s)
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&([a-z]+);/gi, (m, n) => ENT[n.toLowerCase()] ?? m));
+
 // Common output record. Every source maps its notices to this shape.
 export function record(o) {
     return {
@@ -25,9 +32,9 @@ export function record(o) {
         country: o.country ?? null,
         countryCode: o.countryCode ?? null,
         noticeId: o.noticeId != null ? String(o.noticeId) : null,
-        title: o.title ? String(o.title).replace(/\s+/g, ' ').trim().slice(0, 500) : null,
-        description: o.description ?? null,
-        buyer: o.buyer ?? null,
+        title: o.title ? decode(o.title).replace(/\s+/g, ' ').trim().slice(0, 500) : null,
+        description: o.description ? decode(o.description) : null,
+        buyer: o.buyer ? decode(o.buyer) : null,
         buyerCity: o.buyerCity ?? null,
         region: o.region ?? null,
         noticeType: o.noticeType ?? null,
