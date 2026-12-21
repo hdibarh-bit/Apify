@@ -1,0 +1,10 @@
+{
+  "actorSpecification": 1,
+  "views": {
+    "overview": {
+      "title": "Tenders",
+      "transformation": { "fields": ["source", "country", "countryCode", "title", "buyer", "publishedAt", "deadline", "estimatedValue", "currency", "category", "url"] },
+      "display": { "component": "table" }
+    }
+  }
+}

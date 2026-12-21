@@ -1,0 +1,14 @@
+{
+  "actorSpecification": 1,
+  "name": "global-government-tenders",
+  "title": "Government Tenders Scraper: Global Public Procurement",
+  "description": "Search government tenders and public procurement notices from official sources in one run: EU (TED), UK, France (BOAMP), Canada, Brazil (PNCP) and World Bank. One common output format, open tenders only by default, keyword filter. $3 per 1,000 tenders.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "output": "./output_schema.json"
+}

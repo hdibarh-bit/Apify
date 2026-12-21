@@ -1,0 +1,55 @@
+{
+  "title": "Global Government Tenders",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "keywords": {
+      "title": "Keywords",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Keep tenders whose title or description contains any of these words (OR). Use the language of each country (e.g. software, logiciel, software). Leave empty for all tenders.",
+      "prefill": ["software"]
+    },
+    "sources": {
+      "title": "Sources",
+      "type": "array",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["ted", "uk", "boamp", "canada", "worldbank", "pncp"],
+        "enumTitles": ["TED - European Union (27 countries + EEA)", "UK - Find a Tender + Contracts Finder", "France - BOAMP", "Canada - CanadaBuys", "World Bank - developing countries", "Brazil - PNCP"]
+      },
+      "description": "Official procurement sources to search. Leave empty to search all of them. Results are shared fairly between the selected sources."
+    },
+    "onlyOpen": {
+      "title": "Only tenders still open",
+      "type": "boolean",
+      "default": true,
+      "description": "Keep only tenders whose submission deadline is today or later (Brazil PNCP always returns processes open for proposals)."
+    },
+    "publishedLastDays": {
+      "title": "Published in the last N days",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "maximum": 90,
+      "default": 7,
+      "description": "Only tenders published in the last N days (1 to 90). Default 7."
+    },
+    "tedCountries": {
+      "title": "EU countries (TED only, ISO 3-letter codes)",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Optional. Restrict the TED source to these buyer countries, ISO 3166 alpha-3: FRA, DEU, ESP, ITA, BEL, NLD, POL... Leave empty for all EU/EEA countries."
+    },
+    "maxResults": {
+      "title": "Max results",
+      "type": "integer",
+      "editor": "number",
+      "minimum": 1,
+      "default": 100,
+      "description": "Maximum number of tenders to return in total (you pay per tender returned)."
+    }
+  },
+  "required": []
+}
