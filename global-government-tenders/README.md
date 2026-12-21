@@ -40,25 +40,26 @@ Tip: keywords are matched in each source's language. Add translations (software 
   "source": "TED (EU)",
   "country": null,
   "countryCode": "DEU",
-  "noticeId": "845123-2026",
-  "title": "Cloud hosting and managed services",
-  "description": "Provision of cloud hosting and managed IT services for ...",
-  "buyer": "Stadt Köln",
-  "buyerCity": "Köln",
+  "noticeId": "885500-2026",
+  "title": "Bereitstellung eines KI-Inferenz-Service",
+  "description": "Vergabe einer Rahmenvereinbarung über Hochsichere KI-Inferenz als Cloud-Serviceleistung.",
+  "buyer": "Landesbetrieb Information und Technik NRW",
+  "buyerCity": "Düsseldorf",
   "region": null,
   "noticeType": "cn-standard",
   "procedure": "open",
-  "category": "services",
+  "category": "supplies",
   "status": "open",
-  "publishedAt": "2026-12-18",
+  "publishedAt": "2026-12-21",
   "deadline": "2027-01-25",
-  "estimatedValue": 450000,
+  "estimatedValue": 4200000,
   "currency": "EUR",
-  "classificationCodes": ["72000000"],
+  "classificationCodes": ["48000000", "48218000", "72416000"],
   "classificationScheme": "CPV",
-  "url": "https://ted.europa.eu/en/notice/-/detail/845123-2026"
+  "url": "https://ted.europa.eu/en/notice/-/detail/885500-2026"
 }
 ```
+Same format for the other sources, e.g. `"source": "PNCP (Brazil)", "countryCode": "BRA", "buyer": "MUNICIPIO DE CAMPANHA", "region": "MG", "procedure": "Pregão - Eletrônico", "estimatedValue": 141545.25, "currency": "BRL"`.
 
 ## Pricing
 Pay per result: **$3 per 1,000 tenders** ($0.003 per tender), plus the small Apify platform usage. Set **Max results** to control your cost.
