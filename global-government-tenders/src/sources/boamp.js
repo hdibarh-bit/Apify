@@ -2,6 +2,7 @@
 import { list, record } from '../util.js';
 
 const API = 'https://boamp-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/boamp/records';
+const TYPES = { SERVICES: 'services', FOURNITURES: 'supplies', TRAVAUX: 'works' };
 const q = (s) => `"${String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 
 export default {
@@ -28,7 +29,7 @@ export default {
                     buyer: r.nomacheteur ?? null,
                     noticeType: r.nature_libelle || r.nature || null,
                     procedure: r.procedure_libelle ?? null,
-                    category: Array.isArray(r.type_marche) ? r.type_marche.join(', ') : r.type_marche ?? null,
+                    category: [].concat(r.type_marche || []).map((t) => TYPES[t] || String(t).toLowerCase()).join(', ') || null,
                     status: r.etat ?? null,
                     publishedAt: r.dateparution,
                     deadline: r.datelimitereponse ?? null,

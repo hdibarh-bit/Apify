@@ -6,6 +6,7 @@ import { clip, record, keywordMatcher } from '../util.js';
 
 const URL_OPEN = 'https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv';
 const lines = (v) => (v ? String(v).split(/\r?\n/).map((s) => s.replace(/^\*/, '').trim()).filter(Boolean) : []);
+const CATEGORIES = { CNST: 'works', GD: 'goods', SRV: 'services', SRVTGD: 'services related to goods' };
 const orNull = (v) => (v == null || String(v).trim() === '' ? null : String(v).trim());
 
 export default {
@@ -40,14 +41,15 @@ export default {
                 region: lines(r['regionsOfDelivery-regionsLivraison-eng']).join(', ') || null,
                 noticeType: orNull(r['noticeType-avisType-eng']),
                 procedure: orNull(r['procurementMethod-methodeApprovisionnement-eng']),
-                category: lines(r['procurementCategory-categorieApprovisionnement']).join(', ') || null,
+                category: lines(r['procurementCategory-categorieApprovisionnement']).map((c) => CATEGORIES[c] || c).join(', ') || null,
                 status: orNull(r['tenderStatus-appelOffresStatut-eng']),
                 publishedAt: orNull(r['publicationDate-datePublication']),
                 deadline: orNull(r['tenderClosingDate-appelOffresDateCloture']),
                 estimatedValue: null,
                 classificationCodes: lines(r.unspsc),
                 classificationScheme: 'UNSPSC',
-                url: orNull(r['noticeURL-URLavis-eng']),
+                // The feed's notice URL is often empty: fall back to the first official tender document link.
+                url: orNull(r['noticeURL-URLavis-eng']) || lines(r['attachment-piecesJointes-eng']).find((u) => /^https?:/i.test(u)) || null,
             });
         }
     },
