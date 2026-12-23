@@ -95,7 +95,9 @@ Only useful for same-day notices and attachment links. Sign in at **sam.gov** > 
 
 **Do I need a SAM.gov API key?** No. A key is optional and only adds live data and attachment links.
 
-**Are contracting officer names, e-mails or phone numbers included?** No. Point-of-contact data is personal data and is never returned; e-mails and phone numbers are removed from descriptions. Only organization- and company-level data is returned.
+**Are contracting officer names, e-mails or phone numbers included?** No contact field is ever returned. In descriptions, e-mails, phone numbers and the names of the listed contacts are removed automatically; a name written elsewhere in the free text may remain.
+
+**Why is an awardee name sometimes empty?** Awards to sole proprietors (or names that cannot be recognized as an organization) are personal data: the name is withheld and `awardeeWithheld` is true. The award number and amount are still returned.
 
 **How fresh is the data?** Without a key: SAM.gov refreshes the public extract once a day, with notices up to the previous day. With a key: live.
 

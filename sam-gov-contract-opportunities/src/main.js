@@ -1,6 +1,7 @@
 import { Actor, log } from 'apify';
 import { createClient, QuotaError, KeyError, redact } from './http.js';
 import { readExtract } from './extract.js';
+import { companyName, contactName, scrub } from './privacy.js';
 
 // Two official SAM.gov sources (U.S. General Services Administration, U.S. federal government data, public domain):
 // 1. Without API key (default): the public daily "Contract Opportunities" extract, see extract.js.
@@ -30,9 +31,6 @@ const daysAgo = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0
 const daysAhead = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 const today = () => new Date().toISOString().slice(0, 10);
 const num = (v) => { const n = Number(v); return Number.isFinite(n) && v !== '' && v != null ? n : null; };
-const scrub = (s) => (s == null ? s : String(s)
-    .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[email removed]')
-    .replace(/(\+?\d[\d ().-]{8,}\d)/g, (m) => (m.replace(/\D/g, '').length >= 10 ? '[phone removed]' : m)));
 const htmlToText = (h) => String(h || '')
     .replace(/<(br|\/p|\/div|\/li|\/h\d)[^>]*>/gi, '\n').replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
@@ -133,7 +131,8 @@ function toItem(o) {
         ? [o.organization.department, o.organization.subTier, o.organization.office]
         : String(o.fullParentPathName || '').split('.').map((s) => s.trim()).filter(Boolean);
     const aw = o.award || null;
-    const awardee = aw?.awardee || null;
+    const awardeeName = companyName(aw?.awardee?.name);
+    const awardee = awardeeName ? aw.awardee : null; // sole proprietors: no name, UEI or location
     const pop = o.placeOfPerformance || {};
     return {
         noticeId: o.noticeId ?? null,
@@ -166,7 +165,8 @@ function toItem(o) {
         awardNumber: aw?.number || null,
         awardDate: aw?.date || null,
         awardAmount: num(aw?.amount),
-        awardeeName: awardee?.name || null,
+        awardeeName,
+        awardeeWithheld: Boolean(aw?.awardee?.name) && !awardeeName,
         awardeeUei: awardee?.ueiSAM || null,
         awardeeCity: awardee?.location?.city?.name ?? null,
         awardeeState: awardee?.location?.state?.code ?? null,
@@ -200,7 +200,7 @@ async function runApi({ apiKey, qs, local, maxResults, maxApiRequests, includeDe
             if (includeDescription && o.description && /^https:\/\/api\.sam\.gov\//.test(o.description) && requests < maxApiRequests) {
                 try {
                     const d = await get(withKey(o.description));
-                    item.description = scrub(htmlToText(d?.description ?? '')) || null;
+                    item.description = scrub(htmlToText(d?.description ?? ''), (o.pointOfContact || []).map((c) => contactName(c.fullName))) || null;
                 } catch (e) {
                     if (e instanceof QuotaError) log.warning('API key quota reached while fetching descriptions; continuing without descriptions.');
                     else log.warning(`Description not fetched for ${o.noticeId}: ${redact(e.message)}`);
@@ -225,7 +225,7 @@ async function runExtract({ extract, maxResults, includeDescription }) {
         scanned++;
         if (!matchesExtract(o, extract)) continue;
         const item = toItem(o);
-        if (includeDescription) item.description = scrub(htmlToText(o.descriptionText)) || null;
+        if (includeDescription) item.description = scrub(htmlToText(o.descriptionText), o.contactNames) || null;
         const res = await Actor.pushData(item, EVENT);
         pushed++;
         if (res?.eventChargeLimitReached) log.info('Max charge reached, stopping.');
