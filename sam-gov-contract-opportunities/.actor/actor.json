@@ -2,7 +2,7 @@
   "actorSpecification": 1,
   "name": "sam-gov-contract-opportunities",
   "title": "SAM.gov Scraper: Federal Contract Opportunities & RFPs",
-  "description": "Get U.S. federal contract opportunities from the official SAM.gov API with your free key: solicitations, RFPs, sources sought, award notices. Filter by NAICS, PSC, set-aside, state, agency, deadline. $2 per 1,000 notices, no start fee.",
+  "description": "Get U.S. federal contract opportunities from official SAM.gov data, no API key needed: solicitations, RFPs, sources sought, award notices. Filter by keyword, NAICS, PSC, set-aside, state, agency, deadline. $2 per 1,000 notices, no start fee.",
   "version": "1.0",
   "buildTag": "latest",
   "input": "./input_schema.json",

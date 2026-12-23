@@ -1,9 +1,11 @@
 import { Actor, log } from 'apify';
 import { createClient, QuotaError, KeyError, redact } from './http.js';
+import { readExtract } from './extract.js';
 
-// Official SAM.gov Get Opportunities Public API v2 (U.S. General Services Administration).
-// Docs: https://open.gsa.gov/api/get-opportunities-public-api/ — U.S. federal government data, public domain.
-// Each user brings their own free SAM.gov API key (personal keys without a SAM.gov role: 10 requests/day).
+// Two official SAM.gov sources (U.S. General Services Administration, U.S. federal government data, public domain):
+// 1. Without API key (default): the public daily "Contract Opportunities" extract, see extract.js.
+// 2. With the user's own free API key: Get Opportunities Public API v2, live and with attachment links.
+//    Docs: https://open.gsa.gov/api/get-opportunities-public-api/ (personal keys without a SAM.gov role: 10 requests/day).
 const API = 'https://api.sam.gov/opportunities/v2/search';
 const PAGE = 1000; // API maximum per request: one request covers up to 1,000 notices.
 const EVENT = 'opportunity';
@@ -66,6 +68,24 @@ export function buildQuery(input) {
     if (qs.rdlfrom && !qs.rdlto) qs.rdlto = toUs(daysAhead(364));
     return {
         qs,
+        // Same filters, applied row by row to the public extract, which has no server-side filtering.
+        extract: {
+            from,
+            to,
+            types: types.length ? new Set(types.flatMap((t) => TYPES[t])) : null,
+            naics: naics.length ? naics : null,
+            psc: psc.length ? psc : null,
+            states: states.length ? new Set(states) : null,
+            keywords: list(input.keywords).map((k) => k.toLowerCase()),
+            keywordsInDescription: input.keywordsInDescription === true,
+            activeOnly: input.activeOnly !== false,
+            setAside: input.setAside ? String(input.setAside).toUpperCase() : null,
+            title: String(input.title || '').trim().toLowerCase() || null,
+            organizationName: String(input.organizationName || '').trim().toLowerCase() || null,
+            solicitationNumber: String(input.solicitationNumber || '').trim().toLowerCase() || null,
+            rdlFrom,
+            rdlTo,
+        },
         local: {
             types: types.length > 1 ? new Set(types.flatMap((t) => TYPES[t])) : null,
             naics: naics.length > 1 || (naics.length === 1 && naics[0].length < 6) ? naics : null,
@@ -90,14 +110,28 @@ function matches(o, f) {
         if (!f.states.has(st)) return false;
     }
     if (f.keywords.length) {
-        const t = String(o.title || '').toLowerCase();
+        const t = `${o.title || ''} ${f.keywordsInDescription ? o.descriptionText || '' : ''}`.toLowerCase();
         if (!f.keywords.some((k) => t.includes(k))) return false;
     }
     return true;
 }
 
+function matchesExtract(o, f) {
+    if (o.postedDate && o.postedDate > f.to) return false;
+    if (f.setAside && String(o.typeOfSetAside || '').toUpperCase() !== f.setAside) return false;
+    if (f.title && !String(o.title || '').toLowerCase().includes(f.title)) return false;
+    if (f.organizationName && !String(o.fullParentPathName || '').toLowerCase().includes(f.organizationName)) return false;
+    if (f.solicitationNumber && String(o.solicitationNumber || '').toLowerCase() !== f.solicitationNumber) return false;
+    const due = o.responseDeadLine ? o.responseDeadLine.slice(0, 10) : null;
+    if (f.rdlFrom && (!due || due < f.rdlFrom)) return false;
+    if (f.rdlTo && (!due || due > f.rdlTo)) return false;
+    return matches(o, f);
+}
+
 function toItem(o) {
-    const path = String(o.fullParentPathName || '').split('.').map((s) => s.trim()).filter(Boolean);
+    const path = o.organization
+        ? [o.organization.department, o.organization.subTier, o.organization.office]
+        : String(o.fullParentPathName || '').split('.').map((s) => s.trim()).filter(Boolean);
     const aw = o.award || null;
     const awardee = aw?.awardee || null;
     const pop = o.placeOfPerformance || {};
@@ -144,28 +178,16 @@ function toItem(o) {
     };
 }
 
-await Actor.init();
 let requests = 0;
-try {
-    const input = (await Actor.getInput()) || {};
-    const apiKey = String(input.apiKey || process.env.SAM_API_KEY || '').trim();
-    if (!apiKey) {
-        const msg = 'A free SAM.gov API key is required (input field "SAM.gov API key"). Get it in 2 minutes: sign in at sam.gov > Profile > Account Details > Public API Key. See the README.';
-        await Actor.setStatusMessage(msg);
-        await Actor.fail(msg);
-    }
-    const maxResults = Math.max(1, Number(input.maxResults) || 100);
-    const maxApiRequests = Math.max(1, Number(input.maxApiRequests) || 5);
-    const includeDescription = input.includeDescription === true;
-    const { qs, local } = buildQuery(input);
-    log.info(`Query: ${JSON.stringify(qs)}; local filters: ${JSON.stringify({ ...local, types: local.types && [...local.types], states: local.states && [...local.states] })}`);
+
+// Live API with the user's own key.
+async function runApi({ apiKey, qs, local, maxResults, maxApiRequests, includeDescription }) {
+    log.info(`Source: live SAM.gov API with your key. Query: ${JSON.stringify(qs)}; local filters: ${JSON.stringify({ ...local, types: local.types && [...local.types], states: local.states && [...local.states] })}`);
     const get = createClient({ minIntervalMs: 500, log, onRequest: () => { requests++; } });
     const withKey = (u) => `${u}${u.includes('?') ? '&' : '?'}api_key=${encodeURIComponent(apiKey)}`;
-
     let pushed = 0;
     let scanned = 0;
-    let stop = false;
-    for (let offset = 0; !stop && pushed < maxResults; offset += PAGE) {
+    for (let offset = 0; ; offset += PAGE) {
         if (requests >= maxApiRequests) { log.warning(`Stopped after ${requests} API requests (maxApiRequests). Raise it if your key allows more.`); break; }
         const params = new URLSearchParams({ ...qs, limit: String(PAGE), offset: String(offset) });
         const data = await get(withKey(`${API}?${params}`));
@@ -175,31 +197,65 @@ try {
             scanned++;
             if (!matches(o, local)) continue;
             const item = toItem(o);
-            if (includeDescription && o.description && /^https:\/\/api\.sam\.gov\//.test(o.description)) {
-                if (requests < maxApiRequests) {
-                    try {
-                        const d = await get(withKey(o.description));
-                        item.description = scrub(htmlToText(d?.description ?? '')) || null;
-                    } catch (e) {
-                        if (e instanceof QuotaError) { log.warning('API key quota reached while fetching descriptions; continuing without descriptions.'); }
-                        else log.warning(`Description not fetched for ${o.noticeId}: ${redact(e.message)}`);
-                    }
+            if (includeDescription && o.description && /^https:\/\/api\.sam\.gov\//.test(o.description) && requests < maxApiRequests) {
+                try {
+                    const d = await get(withKey(o.description));
+                    item.description = scrub(htmlToText(d?.description ?? '')) || null;
+                } catch (e) {
+                    if (e instanceof QuotaError) log.warning('API key quota reached while fetching descriptions; continuing without descriptions.');
+                    else log.warning(`Description not fetched for ${o.noticeId}: ${redact(e.message)}`);
                 }
             }
             const res = await Actor.pushData(item, EVENT);
             pushed++;
-            if (res?.eventChargeLimitReached) { log.info('Max charge reached, stopping.'); stop = true; break; }
-            if (pushed >= maxResults) { stop = true; break; }
+            if (res?.eventChargeLimitReached) log.info('Max charge reached, stopping.');
+            if (res?.eventChargeLimitReached || pushed >= maxResults) return { pushed, scanned };
         }
         if (rows.length < PAGE || offset + PAGE >= (data.totalRecords || 0)) break;
     }
+    return { pushed, scanned };
+}
+
+// Public daily extract, no key.
+async function runExtract({ extract, maxResults, includeDescription }) {
+    log.info(`Source: official SAM.gov public daily extract (no API key). Filters: ${JSON.stringify({ ...extract, types: extract.types && [...extract.types], states: extract.states && [...extract.states] })}`);
+    let pushed = 0;
+    let scanned = 0;
+    for await (const o of readExtract({ from: extract.from, log })) {
+        scanned++;
+        if (!matchesExtract(o, extract)) continue;
+        const item = toItem(o);
+        if (includeDescription) item.description = scrub(htmlToText(o.descriptionText)) || null;
+        const res = await Actor.pushData(item, EVENT);
+        pushed++;
+        if (res?.eventChargeLimitReached) log.info('Max charge reached, stopping.');
+        if (res?.eventChargeLimitReached || pushed >= maxResults) break;
+    }
+    return { pushed, scanned };
+}
+
+await Actor.init();
+try {
+    const input = (await Actor.getInput()) || {};
+    const apiKey = String(input.apiKey || process.env.SAM_API_KEY || '').trim();
+    const { qs, local, extract } = buildQuery(input);
+    const options = {
+        apiKey,
+        qs,
+        local,
+        extract,
+        maxResults: Math.max(1, Number(input.maxResults) || 100),
+        maxApiRequests: Math.max(1, Number(input.maxApiRequests) || 5),
+        includeDescription: input.includeDescription === true,
+    };
+    const { pushed, scanned } = apiKey ? await runApi(options) : await runExtract(options);
     log.info(`Done. Notices saved: ${pushed} (scanned ${scanned}, SAM.gov API requests used: ${requests}).`);
-    await Actor.setStatusMessage(`${pushed} notices saved, ${requests} SAM.gov API request(s) used.`);
+    await Actor.setStatusMessage(`${pushed} notices saved${apiKey ? `, ${requests} SAM.gov API request(s) used` : ''}.`);
     if (pushed === 0) log.warning('No notice matched. Try broader filters or a longer period.');
 } catch (err) {
     let msg = redact(err.message || err);
-    if (err instanceof QuotaError) msg = `Your SAM.gov API key reached its daily request limit (personal keys without a SAM.gov role allow 10 requests per day). Try again tomorrow or use a key with a higher limit. Details: ${msg}`;
-    if (err instanceof KeyError) msg = `SAM.gov refused the API key (invalid or expired; personal keys expire after 90 days). Generate a new one at sam.gov > Profile > Account Details. Details: ${msg}`;
+    if (err instanceof QuotaError) msg = `Your SAM.gov API key reached its daily request limit (personal keys without a SAM.gov role allow 10 requests per day). Leave the API key empty to use the public daily extract, or try again tomorrow. Details: ${msg}`;
+    if (err instanceof KeyError) msg = `SAM.gov refused the API key (invalid or expired; personal keys expire after 90 days). Leave the API key empty to use the public daily extract, or generate a new key at sam.gov > Profile > Account Details. Details: ${msg}`;
     log.error(msg);
     await Actor.setStatusMessage(msg.slice(0, 300));
     await Actor.fail(msg);

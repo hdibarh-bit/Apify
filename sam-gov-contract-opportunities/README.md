@@ -1,11 +1,21 @@
-# SAM.gov Scraper: Federal Contract Opportunities, RFPs & Award Notices — official API
+# SAM.gov Scraper: Federal Contract Opportunities, RFPs & Award Notices — official data, no API key needed
 
-Get **U.S. federal contract opportunities** straight from the official **SAM.gov Opportunities API** (U.S. General Services Administration): **solicitations, RFPs, RFQs, combined synopsis/solicitations, presolicitations, sources sought, special notices and award notices**. Filter by **keywords, NAICS, PSC, small-business set-aside, state, agency, solicitation number, posting date and response deadline**.
+Get **U.S. federal contract opportunities** from official **SAM.gov** data (U.S. General Services Administration): **solicitations, RFPs, RFQs, combined synopsis/solicitations, presolicitations, sources sought, special notices and award notices**. Filter by **keywords, NAICS, PSC, small-business set-aside, state, agency, solicitation number, posting date and response deadline**.
 
-Official API, no browser, no proxy, no fragile HTML parsing: fast, cheap and stable. You bring your own **free SAM.gov API key** (2 minutes to get, see below), you pay only for the notices returned.
+**No SAM.gov account, no API key, no proxy**: click Start and get results. You pay only for the notices returned: **$2 per 1,000, no start fee**.
+
+## Two official sources
+| | Without API key (default) | With your own free SAM.gov key |
+|---|---|---|
+| Source | SAM.gov public daily extract | SAM.gov Opportunities API |
+| Freshness | Updated once a day, covers notices up to the previous day | Live |
+| Full description | Included at no extra cost (`includeDescription`) | 1 extra API request per notice |
+| Keyword search in description | Yes (`keywordsInDescription`) | No |
+| Attachment links | No | Yes |
+| Awardee | Name and amount | Name, UEI, location and amount |
 
 ## What you get
-Notice ID, title, solicitation number, notice type, active flag, **posted date and response deadline**, archive date, **department / sub-tier / office** (full organization path and code), **NAICS** and **PSC** codes, **set-aside** program (8(a), HUBZone, SDVOSB, WOSB…), place of performance (city, state, ZIP, country), contracting office city/state/ZIP, links to **attachments**, additional info link, link to the SAM.gov notice. For **award notices**: award number, date, **amount** and **winning company** (name, UEI, city, state, country). Optional: full notice **description** text.
+Notice ID, title, solicitation number, notice type, active flag, **posted date and response deadline**, archive date, **department / sub-tier / office** (full organization path and code), **NAICS** and **PSC** codes, **set-aside** program (8(a), HUBZone, SDVOSB, WOSB…), place of performance (city, state, ZIP, country), contracting office city/state/ZIP, additional info link, links to **attachments** (with an API key), link to the SAM.gov notice. For **award notices**: award number, date, **amount** and **winning company** (plus UEI and location with an API key). Optional: full notice **description** text.
 
 ## Use cases
 - **Bid pipeline**: every new RFP in your NAICS codes, set-aside and states, every morning, in a Google Sheet or Slack
@@ -14,16 +24,8 @@ Notice ID, title, solicitation number, notice type, active flag, **posted date a
 - **Lead generation** for teaming partners and subcontractors (company-level data)
 - Feed a CRM or BI dashboard on a schedule
 
-## How to get your free SAM.gov API key (2 minutes)
-1. Go to **sam.gov** and sign in (free account through login.gov).
-2. Click your name > **Profile** > **Account Details**.
-3. Under **Public API Key**, click to generate it, then copy it.
-4. Paste it in the **SAM.gov API key** field of this Actor. It is stored encrypted and only sent to api.sam.gov.
-
-Personal keys without a SAM.gov role allow **10 requests per day**; keys of users with a role in an entity registration allow 1,000. This Actor fetches **up to 1,000 notices per request**, so a typical daily run uses 1 request. Keys expire after 90 days: SAM.gov e-mails you a reminder.
-
 ## How to use
-1. Click **Try for free**, paste your SAM.gov API key.
+1. Click **Try for free**. No key is needed.
 2. Set your filters in the input form, or paste the JSON input example below.
 3. Click **Start**. Results appear in the **Output** tab in seconds.
 4. Download them as **JSON, CSV, Excel, XML or HTML**, or **schedule** the Actor to get new opportunities automatically.
@@ -31,7 +33,6 @@ Personal keys without a SAM.gov role allow **10 requests per day**; keys of user
 ## Input example
 ```json
 {
-  "apiKey": "YOUR_SAM_GOV_API_KEY",
   "keywords": ["software", "cloud", "cyber"],
   "naicsCodes": ["541511", "541512", "541519"],
   "setAside": "SBA",
@@ -42,7 +43,7 @@ Personal keys without a SAM.gov role allow **10 requests per day**; keys of user
 }
 ```
 
-## Output example
+## Output example (with an API key)
 ```json
 {
   "noticeId": "f7a3acf7fa394826a93783b3a9e07bb9",
@@ -73,11 +74,13 @@ Personal keys without a SAM.gov role allow **10 requests per day**; keys of user
 ```
 
 ## Tips
-- Schedule it **daily** with `postedLastDays: 1` to get only new notices: 1 API request per day.
-- `keywords`, several NAICS / PSC codes and several states are filtered after download: they cost no extra API request.
+- Schedule it **daily** with `postedLastDays: 1` to get only new notices. The public extract is refreshed overnight (US time), so a morning run gives you the previous day's notices.
+- Short periods run faster: the Actor stops reading as soon as the period is covered.
 - Choose **Award Notice** (`"noticeTypes": ["a"]`) to see who won and for how much.
-- `includeDescription` costs 1 API request per notice: use it with small result sets or a high-limit key.
-- `maxApiRequests` (default 5) protects your daily quota.
+- Set `includeDescription` to true to feed an AI agent or a scoring model with the full text of each notice.
+
+## Optional: use your own free SAM.gov API key
+Only useful for same-day notices and attachment links. Sign in at **sam.gov** > **Profile** > **Account Details** > **Public API Key**, then paste it in the **SAM.gov API key** field. It is stored encrypted and only sent to api.sam.gov. Personal keys without a SAM.gov role allow 10 requests per day (one request returns up to 1,000 notices) and expire after 90 days. `maxApiRequests` (default 5) protects your quota.
 
 ## Pricing
 **$2.00 per 1,000 notices** ($0.002 each), pay per result, **no start fee**, no subscription. Example: 100 notices cost $0.20. You only pay for results returned, and you can cap spending with `maxResults`.
@@ -88,33 +91,33 @@ Personal keys without a SAM.gov role allow **10 requests per day**; keys of user
 - Use **Schedules** to run it every day and get a fresh bid feed without any code.
 
 ## FAQ
-**Is it legal to use this data?** Yes. The Actor only calls the official public SAM.gov API with your own key. U.S. federal government data is in the public domain.
+**Is it legal to use this data?** Yes. The Actor only reads the public extract and the public API that SAM.gov provides for reuse. U.S. federal government data is in the public domain.
 
-**Why do I need my own API key?** SAM.gov requires a key for its official API. Using your own free key keeps the Actor on the official, stable channel instead of scraping the website.
+**Do I need a SAM.gov API key?** No. A key is optional and only adds live data and attachment links.
 
 **Are contracting officer names, e-mails or phone numbers included?** No. Point-of-contact data is personal data and is never returned; e-mails and phone numbers are removed from descriptions. Only organization- and company-level data is returned.
 
-**How fresh is the data?** Each run queries SAM.gov live.
+**How fresh is the data?** Without a key: SAM.gov refreshes the public extract once a day, with notices up to the previous day. With a key: live.
 
-**What if my key hits its limit?** The run stops with a clear message; try again the next day. A 429 error is never retried, so no quota is wasted.
+**What if my key hits its limit?** The run stops with a clear message; remove the key to use the public extract. A 429 error is never retried, so no quota is wasted.
 
 **Something is missing or not working?** Open an issue in the **Issues** tab and describe your input.
 
 ## Data source & licence
-SAM.gov Get Opportunities Public API, U.S. General Services Administration. U.S. federal government data is in the public domain. This Actor is independent and not affiliated with or endorsed by GSA, SAM.gov or the U.S. Government.
+SAM.gov Contract Opportunities public extract (Data Services) and Get Opportunities Public API, U.S. General Services Administration. U.S. federal government data is in the public domain. This Actor is independent and not affiliated with or endorsed by GSA, SAM.gov or the U.S. Government.
 
 ---
 
 # 🇫🇷 Appels d'offres fédéraux américains (SAM.gov)
 
-Récupérez les **avis de marchés publics fédéraux américains** depuis l'**API officielle SAM.gov** (GSA) : appels d'offres, RFP, avis de pré-information, appels à manifestation d'intérêt (*sources sought*), avis d'attribution avec titulaire et montant. Filtres : mots-clés, codes **NAICS** et **PSC**, marchés réservés aux PME (*set-aside*), État, administration, numéro de consultation, date de publication, date limite de réponse.
+Récupérez les **avis de marchés publics fédéraux américains** depuis les **données officielles SAM.gov** (GSA), **sans clé API** : appels d'offres, RFP, avis de pré-information, appels à manifestation d'intérêt (*sources sought*), avis d'attribution avec titulaire et montant. Filtres : mots-clés, codes **NAICS** et **PSC**, marchés réservés aux PME (*set-aside*), État, administration, numéro de consultation, date de publication, date limite de réponse.
 
-**Clé API gratuite obligatoire** : sur sam.gov, connectez-vous > Profil > *Account Details* > *Public API Key*. Une clé personnelle permet 10 requêtes par jour ; l'Actor récupère jusqu'à 1 000 avis par requête.
+**Aucune clé API nécessaire** : l'Actor lit l'extrait public quotidien de SAM.gov (avis jusqu'à la veille, texte intégral disponible). Facultatif : avec votre propre clé gratuite (sam.gov > Profil > *Account Details* > *Public API Key*), vous obtenez les avis en direct et les liens vers les pièces jointes.
 
-**Exemple d'entrée** : `{"apiKey": "VOTRE_CLE", "naicsCodes": ["541512"], "setAside": "SBA", "postedLastDays": 7}`
+**Exemple d'entrée** : `{"naicsCodes": ["541512"], "setAside": "SBA", "postedLastDays": 7}`
 
 **Tarif** : **2 $ pour 1 000 avis**, sans frais de lancement ni abonnement. Le paramètre `maxResults` plafonne le coût de chaque exécution.
 
-**Mode d'emploi** : cliquez sur *Try for free*, collez votre clé, réglez les filtres, lancez avec *Start*, puis exportez en JSON, CSV ou Excel. Avec *Schedules*, l'Actor tourne chaque jour tout seul et les résultats peuvent partir vers Google Sheets, Slack, e-mail, Zapier, Make ou n8n.
+**Mode d'emploi** : cliquez sur *Try for free*, réglez les filtres, lancez avec *Start*, puis exportez en JSON, CSV ou Excel. Avec *Schedules*, l'Actor tourne chaque jour tout seul et les résultats peuvent partir vers Google Sheets, Slack, e-mail, Zapier, Make ou n8n.
 
-Source : API publique SAM.gov (GSA), données du gouvernement fédéral dans le domaine public. Aucune donnée de contact nominative (acheteurs, e-mails, téléphones). Actor indépendant, non affilié au gouvernement américain.
+Source : extrait public et API publique SAM.gov (GSA), données du gouvernement fédéral dans le domaine public. Aucune donnée de contact nominative (acheteurs, e-mails, téléphones). Actor indépendant, non affilié au gouvernement américain.

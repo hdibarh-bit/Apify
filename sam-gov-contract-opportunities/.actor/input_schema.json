@@ -3,25 +3,26 @@
   "type": "object",
   "schemaVersion": 1,
   "properties": {
-    "apiKey": {
-      "title": "SAM.gov API key",
-      "type": "string",
-      "editor": "textfield",
-      "isSecret": true,
-      "description": "Your free personal SAM.gov public API key (sam.gov > sign in > Profile > Account Details > Public API Key). It is stored encrypted and only sent to api.sam.gov. Personal keys without a SAM.gov role allow 10 requests per day; one request returns up to 1,000 notices."
-    },
     "keywords": {
       "title": "Keywords in title",
       "type": "array",
       "editor": "stringList",
-      "description": "Keep only notices whose title contains any of these words (case-insensitive, filtered after download, costs no extra API request). Example: cybersecurity, cloud, janitorial.",
-      "prefill": ["software"]
+      "description": "Keep only notices whose title contains any of these words (case-insensitive). Example: cybersecurity, cloud, janitorial.",
+      "prefill": [
+        "software"
+      ]
+    },
+    "keywordsInDescription": {
+      "title": "Search keywords in description too",
+      "type": "boolean",
+      "default": false,
+      "description": "Also look for the keywords in the full text of the notice, not only in its title. Works without an API key only."
     },
     "title": {
-      "title": "Title search (server-side)",
+      "title": "Title phrase",
       "type": "string",
       "editor": "textfield",
-      "description": "Single phrase sent to SAM.gov's own title search. Narrows the query before download, which saves API requests on long periods."
+      "description": "Keep only notices whose title contains this exact phrase. Example: network support."
     },
     "noticeTypes": {
       "title": "Notice types",
@@ -29,8 +30,28 @@
       "editor": "select",
       "items": {
         "type": "string",
-        "enum": ["o", "k", "p", "r", "s", "a", "u", "i", "g"],
-        "enumTitles": ["Solicitation", "Combined Synopsis/Solicitation", "Presolicitation", "Sources Sought", "Special Notice", "Award Notice", "Justification (J&A)", "Intent to Bundle (DoD)", "Sale of Surplus Property"]
+        "enum": [
+          "o",
+          "k",
+          "p",
+          "r",
+          "s",
+          "a",
+          "u",
+          "i",
+          "g"
+        ],
+        "enumTitles": [
+          "Solicitation",
+          "Combined Synopsis/Solicitation",
+          "Presolicitation",
+          "Sources Sought",
+          "Special Notice",
+          "Award Notice",
+          "Justification (J&A)",
+          "Intent to Bundle (DoD)",
+          "Sale of Surplus Property"
+        ]
       },
       "description": "Leave empty for all types. Choose Award Notice to get contract winners and amounts."
     },
@@ -44,21 +65,59 @@
       "title": "PSC codes (classification)",
       "type": "array",
       "editor": "stringList",
-      "description": "Product and Service Codes, e.g. D399 (IT services), R425 (engineering support). Prefixes match sub-codes when several are given."
+      "description": "Product and Service Codes, e.g. D399 (IT services), R425 (engineering support). Without an API key, prefixes match sub-codes."
     },
     "setAside": {
       "title": "Set-aside",
       "type": "string",
       "editor": "select",
-      "enum": ["SBA", "SBP", "8A", "8AN", "HZC", "HZS", "SDVOSBC", "SDVOSBS", "WOSB", "WOSBSS", "EDWOSB", "EDWOSBSS", "VSA", "VSS", "LAS", "IEE", "ISBEE", "BICiv"],
-      "enumTitles": ["Total Small Business", "Partial Small Business", "8(a) Set-Aside", "8(a) Sole Source", "HUBZone Set-Aside", "HUBZone Sole Source", "Service-Disabled Veteran-Owned SB Set-Aside", "SDVOSB Sole Source", "Women-Owned SB (WOSB) Set-Aside", "WOSB Sole Source", "Economically Disadvantaged WOSB Set-Aside", "EDWOSB Sole Source", "Veteran-Owned SB Set-Aside (VA)", "Veteran-Owned SB Sole Source (VA)", "Local Area Set-Aside", "Indian Economic Enterprise", "Indian Small Business Economic Enterprise", "Buy Indian"],
+      "enum": [
+        "SBA",
+        "SBP",
+        "8A",
+        "8AN",
+        "HZC",
+        "HZS",
+        "SDVOSBC",
+        "SDVOSBS",
+        "WOSB",
+        "WOSBSS",
+        "EDWOSB",
+        "EDWOSBSS",
+        "VSA",
+        "VSS",
+        "LAS",
+        "IEE",
+        "ISBEE",
+        "BICiv"
+      ],
+      "enumTitles": [
+        "Total Small Business",
+        "Partial Small Business",
+        "8(a) Set-Aside",
+        "8(a) Sole Source",
+        "HUBZone Set-Aside",
+        "HUBZone Sole Source",
+        "Service-Disabled Veteran-Owned SB Set-Aside",
+        "SDVOSB Sole Source",
+        "Women-Owned SB (WOSB) Set-Aside",
+        "WOSB Sole Source",
+        "Economically Disadvantaged WOSB Set-Aside",
+        "EDWOSB Sole Source",
+        "Veteran-Owned SB Set-Aside (VA)",
+        "Veteran-Owned SB Sole Source (VA)",
+        "Local Area Set-Aside",
+        "Indian Economic Enterprise",
+        "Indian Small Business Economic Enterprise",
+        "Buy Indian"
+      ],
       "description": "Keep only notices reserved for one small-business program. Leave empty for all."
     },
     "states": {
       "title": "Place of performance (US states)",
       "type": "array",
       "editor": "stringList",
-      "description": "Two-letter state codes, e.g. VA, TX, CA. One state is filtered by SAM.gov; several are filtered after download."
+      "description": "Two-letter state codes, e.g. VA, TX, CA."
     },
     "organizationName": {
       "title": "Agency / organization name",
@@ -79,7 +138,7 @@
       "minimum": 1,
       "maximum": 365,
       "default": 7,
-      "description": "Used when no posted date range is set. Default 7 days (maximum 365, SAM.gov limit)."
+      "description": "Used when no posted date range is set. Default 7 days (maximum 365). Shorter periods run faster."
     },
     "postedFrom": {
       "title": "Posted from (YYYY-MM-DD)",
@@ -121,7 +180,7 @@
       "title": "Include full description",
       "type": "boolean",
       "default": false,
-      "description": "Download the full text of each notice. Uses 1 extra SAM.gov API request per notice, so keep it for small result sets or keys with a high daily limit."
+      "description": "Return the full text of each notice (e-mails and phone numbers removed). Free without an API key; with an API key it uses 1 extra SAM.gov request per notice."
     },
     "maxResults": {
       "title": "Max results",
@@ -131,14 +190,20 @@
       "default": 100,
       "description": "Maximum number of notices to return (you pay per notice returned)."
     },
+    "apiKey": {
+      "title": "SAM.gov API key (optional)",
+      "type": "string",
+      "editor": "textfield",
+      "isSecret": true,
+      "description": "Leave empty: no key is needed, the Actor reads the official SAM.gov public daily extract. Add your free personal key (sam.gov > Profile > Account Details > Public API Key) only if you want live data and attachment links. It is stored encrypted and only sent to api.sam.gov."
+    },
     "maxApiRequests": {
-      "title": "Max SAM.gov API requests per run",
+      "title": "Max SAM.gov API requests per run (API key only)",
       "type": "integer",
       "editor": "number",
       "minimum": 1,
       "default": 5,
-      "description": "Safety cap that protects your key's daily quota (10 per day for personal keys). Each request returns up to 1,000 notices."
+      "description": "Only used with an API key. Safety cap that protects your key's daily quota (10 per day for personal keys). Each request returns up to 1,000 notices."
     }
-  },
-  "required": ["apiKey"]
+  }
 }

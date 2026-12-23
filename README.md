@@ -13,7 +13,7 @@ Un dossier par Actor. Chaque dossier est un Actor Apify autonome (SDK Apify JS, 
 | `australia-government-contracts` | Australian Government Contracts (AusTender) | API OCDS AusTender (Department of Finance) | CC BY 3.0 AU |
 | `world-bank-procurement-notices` | World Bank Procurement Notices & Contract Awards | API de recherche Banque mondiale (jeu « Procurement Notice ») | CC BY 4.0 |
 | `canada-government-tenders` | Canada Government Tenders (CanadaBuys) | Flux open data CanadaBuys (SPAC) | Licence du gouvernement ouvert – Canada |
-| `sam-gov-contract-opportunities` | SAM.gov Contract Opportunities | API publique SAM.gov (GSA), clé du client | Domaine public (données fédérales US) |
+| `sam-gov-contract-opportunities` | SAM.gov Contract Opportunities | Extrait public quotidien SAM.gov (GSA) sans clé ; API publique avec la clé du client en option | Domaine public (données fédérales US) |
 | `france-rge-companies` | France RGE Certified Companies | Liste des entreprises RGE (ADEME) | Licence Ouverte 2.0 |
 | `brazil-public-tenders-pncp` | Brazil Public Tenders (PNCP) | API publique de consultation PNCP (gouvernement fédéral brésilien) | Données publiques publiées pour réutilisation (PNCP, loi 14.133/2021) |
 | `spain-public-tenders-placsp` | Spain Public Tenders (PLACSP) | Flux open data de la Plataforma de Contratación del Sector Público (ministère des Finances) | Réutilisation commerciale autorisée (Ley 37/2007), source citée |
