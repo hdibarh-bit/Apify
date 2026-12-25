@@ -43,6 +43,7 @@ Award ID, award type, **winning contractor** (name, UEI, city, state, country), 
   "awardCategory": "IDV",
   "awardType": "INDEFINITE DELIVERY / INDEFINITE QUANTITY",
   "recipientName": "BOOZ ALLEN HAMILTON INC",
+  "recipientWithheld": false,
   "recipientUei": "JCBMLGPE6Z71",
   "recipientCity": "MCLEAN",
   "recipientState": "VA",
@@ -90,6 +91,8 @@ Award ID, award type, **winning contractor** (name, UEI, city, state, country), 
 
 **How much does a run cost?** $1.80 per 1,000 awards. Set `maxResults` to control the cost of each run.
 
+**Why is a contractor name sometimes empty?** Awards to individuals (or names that cannot be recognized as an organization) are personal data: name, UEI and location are withheld and `recipientWithheld` is true. The award itself (number, amount, agency, dates, link) is still returned.
+
 **Something is missing or not working?** Open an issue in the **Issues** tab and describe your input.
 
 ## Data source & licence
@@ -111,4 +114,4 @@ Récupérez les **contrats attribués par l'administration fédérale américain
 
 **Mode d'emploi** : cliquez sur *Try for free*, réglez les filtres, lancez avec *Start*, puis exportez en JSON, CSV ou Excel. Avec *Schedules*, l'Actor tourne chaque jour tout seul et les résultats peuvent partir vers Google Sheets, Slack, e-mail, Zapier, Make ou n8n. Aucune clé d'API ni proxy nécessaire.
 
-Source : USAspending.gov (Trésor américain), données du gouvernement fédéral dans le domaine public. Aucune donnée de contact nominative ni adresse postale. Actor indépendant, non affilié au gouvernement américain.
+Source : USAspending.gov (Trésor américain), données du gouvernement fédéral dans le domaine public. Aucune donnée de contact nominative ni adresse postale ; les titulaires personnes physiques sont masqués (`recipientWithheld`). Actor indépendant, non affilié au gouvernement américain.

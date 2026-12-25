@@ -42,6 +42,7 @@ Contract notice ID (CN), agency reference, description, **agency** and its ABN, 
   "agency": "Cancer Australia",
   "agencyAbn": "21075951918",
   "supplierName": "Deloitte Touche Tohmatsu",
+  "supplierWithheld": false,
   "supplierAbn": "74490121060",
   "supplierCity": "CANBERRA",
   "supplierState": "ACT",
@@ -84,6 +85,8 @@ Contract notice ID (CN), agency reference, description, **agency** and its ABN, 
 
 **How much does a run cost?** $2 per 1,000 contract notices. Set `maxResults` to control the cost of each run.
 
+**Why is a supplier name sometimes empty?** Contracts with individuals and sole traders (or names that cannot be recognized as an organization) are personal data: name, ABN and location are withheld and `supplierWithheld` is true. The contract itself (number, value, agency, dates, link) is still returned.
+
 **Something is missing or not working?** Open an issue in the **Issues** tab and describe your input.
 
 ## Data source & licence
@@ -105,4 +108,4 @@ Récupérez les **avis de contrats attribués par le gouvernement fédéral aust
 
 **Mode d'emploi** : cliquez sur *Try for free*, réglez les filtres, lancez avec *Start*, puis exportez en JSON, CSV ou Excel. Avec *Schedules*, l'Actor tourne chaque jour tout seul et les résultats peuvent partir vers Google Sheets, Slack, e-mail, Zapier, Make ou n8n. Aucune clé d'API ni proxy nécessaire.
 
-Source : AusTender, ministère des Finances australien, licence CC BY 3.0 AU. Les documents d'appel d'offres (ATM) ne sont pas inclus. Aucune donnée de contact nominative ni adresse postale. Actor indépendant, non affilié au gouvernement australien.
+Source : AusTender, ministère des Finances australien, licence CC BY 3.0 AU. Les documents d'appel d'offres (ATM) ne sont pas inclus. Aucune donnée de contact nominative ni adresse postale ; les fournisseurs personnes physiques sont masqués (`supplierWithheld`). Actor indépendant, non affilié au gouvernement australien.

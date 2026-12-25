@@ -1,5 +1,6 @@
 import { Actor, log } from 'apify';
 import { createClient } from './http.js';
+import { isOrganization } from './privacy.js';
 
 // Official USAspending.gov API v2 (U.S. Department of the Treasury), anonymous access.
 // Docs: https://api.usaspending.gov/docs/endpoints — U.S. federal government data, public domain.
@@ -61,13 +62,15 @@ export function buildFilters(input) {
 
 function toItem(r, group) {
     const id = r.generated_internal_id;
-    const loc = r['Recipient Location'] || {};
+    const org = isOrganization(r['Recipient Name']);
+    const loc = (org && r['Recipient Location']) || {};
     return {
         awardId: r['Award ID'] ?? null,
         awardCategory: group === 'idvs' ? 'IDV' : 'contract',
         awardType: r['Contract Award Type'] ?? null,
-        recipientName: r['Recipient Name'] ?? null,
-        recipientUei: r['Recipient UEI'] ?? null,
+        recipientName: org ? r['Recipient Name'] : null,
+        recipientWithheld: Boolean(r['Recipient Name']) && !org,
+        recipientUei: org ? r['Recipient UEI'] ?? null : null,
         recipientCity: loc.city_name ?? null,
         recipientState: loc.state_code ?? null,
         recipientCountry: loc.location_country_code ?? loc.country_name ?? null,

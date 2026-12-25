@@ -1,5 +1,6 @@
 import { Actor, log } from 'apify';
 import { createClient } from './http.js';
+import { isOrganization } from './privacy.js';
 
 // Official AusTender OCDS API (Australian Government, Department of Finance), anonymous access.
 // Docs: https://github.com/austender/austender-ocds-api — contract notices licensed CC BY 3.0 AU.
@@ -44,7 +45,9 @@ export function toItems(rel) {
     for (const c of rel.contracts || []) {
         const award = (rel.awards || []).find((a) => a.id === c.awardID) || (rel.awards || [])[0] || {};
         const suppliers = (award.suppliers || []).map((s) => byId[s.id] || s);
-        const sup = suppliers[0] || {};
+        const first = suppliers[0] || {};
+        const sup = isOrganization(first.name) ? first : {};
+        const others = suppliers.slice(1).map((s) => s.name).filter(isOrganization);
         const addr = sup.address || {};
         const amendments = c.amendments || [];
         const g = guid(rel.ocid);
@@ -55,12 +58,13 @@ export function toItems(rel) {
             agency: buyer?.name ?? null,
             agencyAbn: abn(buyer),
             supplierName: sup.name ?? null,
+            supplierWithheld: suppliers.some((s) => s.name && !isOrganization(s.name)),
             supplierAbn: abn(sup),
             supplierCity: addr.locality || null,
             supplierState: addr.region || null,
             supplierPostcode: addr.postalCode || null,
             supplierCountry: addr.countryName || null,
-            otherSuppliers: suppliers.length > 1 ? suppliers.slice(1).map((s) => s.name) : null,
+            otherSuppliers: others.length ? others : null,
             value: num(c.value?.amount),
             currency: c.value?.currency ?? 'AUD',
             unspscCode: c.items?.[0]?.classification?.id ?? null,
