@@ -120,7 +120,14 @@ try {
     for (const [a, b] of windows(from, to)) {
         let url = `${API}/${dateType}/${a}/${b}`;
         while (url && !stop) {
-            const data = await call(url);
+            let data;
+            try {
+                data = await call(url);
+            } catch (err) {
+                // AusTender answers HTTP 400 "No Records found" for windows without notices (weekends, holidays).
+                if (/^HTTP 400 .*No Records found/is.test(err.message)) break;
+                throw err;
+            }
             const rels = data.releases || [];
             for (const rel of rels) {
                 for (const it of toItems(rel)) {
