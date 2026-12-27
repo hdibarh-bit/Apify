@@ -82,6 +82,8 @@ Texts are returned in your preferred language when TED has a translation (Englis
 
 **How much does a run cost?** $2 per 1,000 notices. Set `maxResults` to control the cost of each run.
 
+**Why is a winner name sometimes missing?** Some contracts are won by self-employed individuals, whose names are personal data: they are withheld and `winnersWithheld` is true. Some companies named after a person, without a legal form in their name, are withheld too. The rest of the notice is always returned.
+
 **Something is missing or not working?** Open an issue in the **Issues** tab and describe your input.
 
 ## Data source & licence

@@ -85,7 +85,9 @@ SIRET, SIREN (empty for foreign firms, flagged `foreignCompany`), company name, 
 ## FAQ
 **Is it legal to use this data?** Yes. ADEME publishes this list as open data under the **Licence Ouverte / Etalab 2.0**, which allows free reuse, including commercial, with attribution of the source.
 
-**Are phone numbers and e-mails included?** No. Many RGE firms are sole traders, so their phone numbers and e-mails are personal data under GDPR: this Actor does not collect them. You get company-level data and the website.
+**Are phone numbers and e-mails included?** No. This Actor does not collect them. You get company-level data and the website.
+
+**Are sole traders included?** No. For sole traders (entrepreneurs individuels), the company name is a person's name and the address is often a home address: this is personal data under GDPR. Their legal form is checked in the official SIRENE register and they are left out, at no charge. Companies whose legal form cannot be confirmed are left out too.
 
 **How fresh is the data?** ADEME updates the list daily; each run reads it live.
 

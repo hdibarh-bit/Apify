@@ -1,0 +1,36 @@
+// Personal data filter: suppliers are sometimes natural persons (taxi drivers, therapists, artists).
+// Only names recognizable as an organization, or carrying an official organization number, are returned.
+import { GIVEN_NAMES, isNaturalPerson } from './privacy.js';
+
+const LEGAL = /(?:^|[\s,(&/-])(?:L\.?\s?L\.?\s?C|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|COMPANIES|LTD|LIMITED|L\.?P|L\.?L\.?P|P\.?L\.?L\.?C|P\.?C|P\s?\/\s?L|PTY|PTE|PLC|GMBH|AG|S\.?A|S\.?A\.?S|S\.?R\.?L|S\.?P\.?A|B\.?V|N\.?V|KK|A\/S|AB|OY|JV)(?=$|[\s,.);:/]|-\s)/i;
+const BUSINESS = /\b(?:UNIVERSIT(?:Y|IES)|COLLEGE|INSTITUTE|SCHOOL|ACADEMY|HOSPITALS?|CLINIC|CENT(?:ER|RE)S?|FOUNDATION|ASSOCIATION|FEDERATION|SOCIETY|ORGANI[SZ]ATION|COUNCIL|AUTHORITY|AGENCY|BUREAU|BOARD|DEPARTMENT|DEPT|DIRECTORATE|MINISTRY|GOVERNMENT|COMMISSION|COMMONWEALTH|COUNTY|SHIRE|DISTRICT|(?:CITY|STATE|TOWN|REGENTS|CHURCH|COURT|OFFICE) OF|TRIBE|TRIBAL|NATION|NATIONAL|ARMY|TRUSTEES|TRUST|CLUB|UNION|INDUSTR(?:Y|IES)|INDUSTRIAL|GROUP|HOLDINGS?|INVESTMENTS?|PARTNERS|PARTNERSHIP|ASSOCIATES|JOINT VENTURE|BUSINESS|MANAGEMENT|SERVICES?|SOLUTIONS?|SYSTEMS?|SPECIALISTS?|TECHNOLOG(?:Y|IES)|ENGINEERING|ENGINEERS|ARCHITECTS|ARCHITECTURE|CONSULTING|CONSULTANTS|CONSULTANCY|ADVISORY|ADVISERS|ACCOUNTANTS|ECONOMICS|CONSTRUCTION|CONSTRUCTORS|CONTRACTORS?|CONTRACTING|LANDSCAP(?:E|ING)|ENTERPRISES?|INTERNATIONAL|GLOBAL|MANUFACTURING|SUPPLY|SUPPLIES|IMPORTS|PRODUCTS?|EQUIPMENT|FURNITURE|INFLATABLES|LIGHTING|PUMPS|PLASTICS?|PETROLEUM|METALS|MINERALS|LABORATOR(?:Y|IES)|LABS?|LOGISTICS|SHIPPING|AIRPORTS?|AEROSPACE|AVIATION|DEFEN[CS]E|SECURITY|MARINE|MEDICAL|HEALTH|PHARMA\w*|SCIENTIFIC|RESEARCH|SOFTWARE|DIGITAL|INTELLIGENCE|NETWORKS?|COMMUNICATIONS?|MEDIA|MARKETING|ADVERTISING|PUBLISHING|PRINTERS|REPORTING|DESIGNS?|HOTELS?|RESORT|TRAVEL|CATERING|HOSPITALITY|HIRE|TRANSPORT\w*|ELECTRIC\w*|ELECTRONICS|INSTRUMENTS?|MACHINE(?:RY)?|TOOLS?|MOTORS|PROPERT(?:Y|IES)|PERSONNEL|RECRUIT\w*|TRAINING|LEARNING|TALENT|INTERPRET(?:ERS|ING)|LAWYERS|SOLICITORS|AWARDEES|AUSTRALIAN?|AUSTRALASIAN?|USA|DIESEL|AUTO|AUTOMOTIVE|PARTS|TRUSTED)\b/i;
+// Large firms and partnerships that trade under surnames only.
+const FIRMS = /\b(?:DELOITTE|ERNST (?:&|AND) YOUNG|KPMG|PRICEWATERHOUSECOOPERS|MCGRATHNICOL|CLAYTON UTZ|THOMSON GEER|ASHURST|MINTER ?ELLISON|MADDOCKS|HWL EBSWORTH|SPARKE HELMORE|MILLS OAKLEY|MALLESONS|HOLDING REDLICH|LANDER (?:&|AND) ROGERS|HALL (?:&|AND) WILCOX|GILBERT (?:\+|&|AND) TOBIN|NORTON ROSE|DLA PIPER|DENTONS|BAKER (?:&|AND) MCKENZIE|JONES LANG|CUSHMAN|CHANDLER MACLEOD|HEWLETT PACKARD|THOMSON REUTERS|LEXIS NEXIS|UNIVERSAL MCCANN|UPMC)\b/i;
+const PERSON = /\bSOLE\s+(?:TRADER|PROPRIETOR(?:SHIP)?)\b|^(?:MR|MRS|MS|MISS|DR|PROF)\b\.?\s|^\w\.\s?\w\.?$/i;
+const TRADING_AS = /\s(?:T\/AS?|TA|AKA|D\/?B\/?A|TRADING AS)\b.*$/i;
+
+// True when the name is clearly an organization. Unrecognized multi-word names are treated as people.
+function isOrganization(raw) {
+    const full = String(raw || '').replace(/\s*\[[^\]]*\]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!full) return false;
+    if (LEGAL.test(full) || FIRMS.test(full)) return true;
+    // "Jane Doe T/A Doe Consulting": the contracting party is the person, so only the part before T/A counts.
+    const name = full.replace(TRADING_AS, '');
+    if (PERSON.test(name)) return false;
+    return BUSINESS.test(name) || !name.includes(' ');
+}
+
+// Company, charity, NHS and education registers: natural persons cannot hold these numbers.
+const REGISTERS = /^GB-(?:COH|CHC|SC|NIC|NHS|UKPRN|EDU|MPR|LAE|PLA|GOR|LAS|SHPE|IRN)$/;
+const UK_BUSINESS = /\b(?:TAXIS?|CABS?|CARS|COACHES|MINIBUS(?:ES)?|BUS|STAGECOACH|TRAVEL|UK|GB|C\.?I\.?C|NHS|PHARMACY|SURGERY|PRACTICE|CARE|WELLBEING|HEALTHCARE|COMMERCIALS|INSURANCE|ENERGY|FOODS|BOROUGH|COMPUTERS|DIAGNOSTICS|ANALYTICS|BIOMEDICAL|ENVIRONMENTAL|STONEWORK|RESTORATION|GENERATORS|ADVOCACY|INTERFACE|TELECOMS|TELECOMMUNICATIONS|SAFETY|LOCUMS|TRADING|PROFESSIONAL|BIONICS|PRIMARY|ACADEMIES|MUSEUM|THEATRE|HOUSING|HOMES|SURVEYORS|ROOFING|PLUMBING|HEATING|CLEANING|ELECTRICAL|BUILDERS|JOINERY|SCAFFOLDING|PAVING|CIVILS|WASTE|RECYCLING|WATER|PLAYGROUNDS?)\b/i;
+
+export function isSupplierOrganization(name, party) {
+    const ids = [party?.identifier, ...(party?.additionalIdentifiers || [])].filter(Boolean);
+    if (ids.some((i) => REGISTERS.test(i.scheme || '') && /\d{3}/.test(String(i.id || '')))) return true;
+    const clean = String(name || '').trim();
+    // "Kelly's Cabs (Alan Kelly)", "Mr S Bassan ... Dental Surgery": a person is named next to the trade name.
+    const inBrackets = [...clean.matchAll(/\(([^)]*)\)/g)].some((m) => m[1].toLowerCase().split(/[^\p{L}]+/u).some((w) => GIVEN_NAMES.has(w)));
+    const hasLegalForm = /\b(?:ltd|limited|llp|plc|lp|inc|llc|c\.?i\.?c|nhs|council|trust)\b/i.test(clean);
+    if (!hasLegalForm && (inBrackets || isNaturalPerson(clean))) return false;
+    return isOrganization(clean) || UK_BUSINESS.test(clean);
+}

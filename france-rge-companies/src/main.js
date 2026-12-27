@@ -1,5 +1,6 @@
 import { Actor, log } from 'apify';
 import { createClient } from './http.js';
+import { createLegalForms } from './legal.js';
 
 // Official open data: "Liste des entreprises RGE" published by ADEME on data.ademe.fr (Licence Ouverte / Etalab 2.0).
 // API: Data Fair, https://data.ademe.fr/datasets/liste-des-entreprises-rge-2 — one row per company x qualification.
@@ -107,6 +108,11 @@ try {
     const q = String(input.search || '').trim();
     log.info(`Query: ${qs || '(all)'}${q ? ` ; full-text: ${q}` : ''}`);
     const get = createClient({ minIntervalMs: 250, log });
+    const legalForms = createLegalForms({
+        getMirror: createClient({ minIntervalMs: 250, maxRetries: 2, log }),
+        getSearch: createClient({ minIntervalMs: 200, log }),
+        log,
+    });
     const params = new URLSearchParams({ size: String(PAGE), sort: 'siret', select: FIELDS.join(',') });
     if (qs) params.set('qs', qs);
     if (q) params.set('q', q);
@@ -115,6 +121,8 @@ try {
     let pushed = 0;
     let rows = 0;
     let stop = false;
+    let excludedId = null;
+    let excluded = 0;
     const flush = async () => {
         if (!current) return;
         const res = await Actor.pushData(current, EVENT);
@@ -126,17 +134,24 @@ try {
     while (url && !stop) {
         const data = await get(url);
         if (rows === 0) log.info(`${data.total ?? '?'} qualification rows match.`);
-        for (const r of data.results || []) {
+        const page = data.results || [];
+        for (const [i, r] of page.entries()) {
             rows++;
+            if (excludedId && excludedId === r.siret) continue;
             if (!includeForeign && isForeign(r)) continue;
             if (current && current.ademeId !== (r.siret || null)) { await flush(); if (stop) break; }
+            if (!current && !isForeign(r)) {
+                const sirenOf = (x) => String(x.siret || '').slice(0, 9);
+                const upcoming = page.slice(i + 1).filter((x) => !isForeign(x)).map(sirenOf);
+                if (!(await legalForms.isLegalEntity(sirenOf(r), upcoming))) { excludedId = r.siret; excluded++; continue; }
+            }
             if (!current) current = newCompany(r);
             addQualification(current, r);
         }
         url = !stop && (data.results || []).length ? data.next : null;
     }
     if (!stop) await flush();
-    log.info(`Done. Companies saved: ${pushed} (from ${rows} qualification rows).`);
+    log.info(`Done. Companies saved: ${pushed} (from ${rows} qualification rows). Sole traders excluded: ${excluded}.`);
     if (pushed === 0) log.warning('No company matched. Try broader filters.');
 } catch (err) {
     log.exception(err, 'Run failed');

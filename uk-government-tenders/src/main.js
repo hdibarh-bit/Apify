@@ -1,5 +1,6 @@
 import { Actor, log } from 'apify';
 import { createClient } from './http.js';
+import { isSupplierOrganization } from './supplier.js';
 
 // Official UK public procurement APIs (OCDS), Open Government Licence v3.0:
 // - Contracts Finder: https://www.contractsfinder.service.gov.uk/apidocumentation
@@ -45,7 +46,10 @@ function toItem(r, sourceKey) {
     for (const it of t.items || []) for (const a of it.deliveryAddresses || []) if (a.region) regions.add(a.region);
     for (const l of t.lots || []) for (const a of l.deliveryAddresses || []) if (a.region) regions.add(a.region);
     const awards = r.awards || [];
-    const suppliers = [...new Set(awards.flatMap((a) => (a.suppliers || []).map((s) => s.name)).filter(Boolean))];
+    const parties = new Map((r.parties || []).map((p) => [p.id, p]));
+    const awarded = awards.flatMap((a) => a.suppliers || []).filter((s) => s.name);
+    const organizations = awarded.filter((s) => isSupplierOrganization(s.name, parties.get(s.id)));
+    const suppliers = [...new Set(organizations.map((s) => s.name))];
     const awardedValue = awards.reduce((s, a) => s + (Number(a.value?.amount) || 0), 0);
     const cpv = [t.classification, ...(t.additionalClassifications || [])].filter((c) => c && c.scheme === 'CPV');
     const suit = t.suitability || {};
@@ -78,6 +82,7 @@ function toItem(r, sourceKey) {
         awardDate: awards[0]?.date || null,
         awardedValue: awards.length ? awardedValue || null : null,
         suppliers: suppliers.length ? suppliers : null,
+        suppliersWithheld: organizations.length < awarded.length,
         url: SOURCES[sourceKey].noticeUrl(r),
     };
 }

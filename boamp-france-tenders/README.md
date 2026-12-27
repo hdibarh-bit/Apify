@@ -69,6 +69,8 @@ Notice ID, title, description, buyer, notice type (call for tenders, award, corr
 
 **How much does a run cost?** $3 per 1,000 notices. Set `maxResults` to control the cost of each run.
 
+**Why is an awardee name sometimes missing?** Some contracts are won by sole traders, whose names are personal data: they are withheld and `awardeeWithheld` is true. The rest of the notice is always returned.
+
 **Something is missing or not working?** Open an issue in the **Issues** tab and describe your input.
 
 ## Data source & licence

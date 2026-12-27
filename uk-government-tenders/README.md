@@ -81,6 +81,8 @@ Source, notice ID and OCID, notice stage (tender / award / planning), title, des
 
 **How much does a run cost?** $4 per 1,000 notices. Set `maxResults` to control the cost of each run.
 
+**Why is a supplier name sometimes missing?** Contracts with individuals and sole traders (or names that cannot be recognized as an organization) are personal data: the name is withheld and `suppliersWithheld` is true. The rest of the notice is always returned.
+
 **Something is missing or not working?** Open an issue in the **Issues** tab and describe your input.
 
 ## Data source & licence

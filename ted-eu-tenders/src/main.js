@@ -1,5 +1,6 @@
 import { Actor, log } from 'apify';
 import { createClient } from './http.js';
+import { isNaturalPerson } from './privacy.js';
 
 // Official TED (Tenders Electronic Daily) Search API v3, anonymous access.
 // Docs: https://docs.ted.europa.eu/api/latest/index.html — reuse allowed (Commission Decision 2011/833/EU).
@@ -12,7 +13,7 @@ const FIELDS = [
     'notice-title', 'title-proc', 'description-lot', 'buyer-name', 'buyer-country', 'organisation-city-buyer',
     'place-of-performance', 'publication-date', 'dispatch-date', 'deadline-receipt-tender-date-lot',
     'classification-cpv', 'estimated-value-proc', 'estimated-value-cur-proc', 'total-value', 'total-value-cur',
-    'winner-name', 'winner-country', 'framework-agreement-lot',
+    'winner-name', 'winner-country', 'winner-person', 'framework-agreement-lot',
 ];
 
 const NOTICE_GROUPS = {
@@ -73,12 +74,27 @@ const uniq = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => x != null &&
 const num = (v) => { const n = Number(first(v)); return Number.isFinite(n) && n > 0 ? n : null; };
 const date = (v) => { const d = first(v); return d ? String(d).slice(0, 10) : null; };
 
+// Split winners into organizations (returned) and natural persons (withheld).
+export function splitWinners(n, lang) {
+    const names = [].concat(pick(n['winner-name'], lang) ?? []);
+    const countries = [].concat(n['winner-country'] ?? []);
+    const flags = [].concat(n['winner-person'] ?? []).map((v) => String(v) === 'true');
+    // TED lists are not always aligned with the names: fall back to "all" (flags) or "any" (countries).
+    const aligned = (arr) => arr.length === names.length;
+    const kept = names.filter((name, i) => {
+        const flagged = aligned(flags) ? flags[i] : flags.length > 0 && flags.every(Boolean);
+        const options = aligned(countries) ? [countries[i]] : [...new Set(countries)];
+        return !(options.length ? options : ['']).some((country) => isNaturalPerson(name, { flagged, country }));
+    });
+    return { winners: uniq(kept), withheld: kept.length < names.length };
+}
+
 function toItem(n, lang) {
     const id = n['publication-number'];
     const deadlines = uniq(n['deadline-receipt-tender-date-lot']).map((d) => String(d).slice(0, 10)).sort();
     const title = pick(n['title-proc'], lang) ?? pick(n['notice-title'], lang);
     const lotDescriptions = uniq(pick(n['description-lot'], lang));
-    const winners = uniq(pick(n['winner-name'], lang));
+    const { winners, withheld } = splitWinners(n, lang);
     const estimated = num(n['estimated-value-proc']);
     const total = num(n['total-value']);
     const langUpper = (lang || 'eng').toUpperCase();
@@ -104,6 +120,7 @@ function toItem(n, lang) {
         totalValueCurrency: total != null ? first(n['total-value-cur']) : null,
         frameworkAgreement: uniq(n['framework-agreement-lot']).some((x) => x && x !== 'none') || null,
         winners: winners.length ? winners : null,
+        winnersWithheld: withheld,
         winnerCountries: uniq(n['winner-country']).length ? uniq(n['winner-country']) : null,
         url: `https://ted.europa.eu/en/notice/-/detail/${id}`,
         pdfUrl: n.links?.pdf?.[langUpper] ?? n.links?.pdf?.ENG ?? null,

@@ -1,5 +1,6 @@
 import { Actor, log } from 'apify';
 import { createClient } from './http.js';
+import { isNaturalPerson } from './privacy.js';
 
 // Official BOAMP open data (DILA, Licence Ouverte): https://boamp-datadila.opendatasoft.com
 const API = 'https://boamp-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/boamp/records';
@@ -59,6 +60,14 @@ function extractDetails(donnees) {
     return { cpvCodes: [...cpv], estimatedValue: Number.isFinite(amount) ? amount : null, currency, description, lotsCount: lots || null };
 }
 
+// Contracts are sometimes awarded to sole traders: their names are personal data and are withheld.
+function splitAwardees(v) {
+    const names = [].concat(v ?? []);
+    const kept = names.filter((name) => !isNaturalPerson(name, { country: 'FRA' }));
+    if (kept.length === names.length) return { awardee: v ?? null, awardeeWithheld: false };
+    return { awardee: kept.length ? kept : null, awardeeWithheld: true };
+}
+
 function toItem(r) {
     const det = extractDetails(r.donnees);
     return {
@@ -80,7 +89,7 @@ function toItem(r) {
         estimatedValue: det.estimatedValue ?? null,
         currency: det.currency ?? null,
         lotsCount: det.lotsCount ?? null,
-        awardee: r.titulaire ?? null,
+        ...splitAwardees(r.titulaire),
         status: r.etat ?? null,
         url: r.url_avis || `https://www.boamp.fr/pages/avis/?q=idweb:${r.idweb}`,
     };
