@@ -6,6 +6,7 @@ import { isNaturalPerson } from './privacy.js';
 // Docs: https://docs.ted.europa.eu/api/latest/index.html — reuse allowed (Commission Decision 2011/833/EU).
 const API = 'https://api.ted.europa.eu/v3/notices/search';
 const PAGE = 100;
+const MAX_WINDOW = 15000; // TED refuses page x limit above this value
 const EVENT = 'tender';
 
 const FIELDS = [
@@ -136,22 +137,28 @@ try {
     log.info(`TED query: ${query}`);
     const call = createClient({ minIntervalMs: 400, log });
     let pushed = 0;
-    let next = null;
-    for (let page = 0; pushed < maxResults; page++) {
-        const body = { query, fields: FIELDS, limit: Math.min(PAGE, Math.max(1, maxResults - pushed)), paginationMode: 'ITERATION' };
-        if (next) body.iterationNextToken = next;
+    // Numbered pages, not the ITERATION mode: with a sort order, its token loops after a few hundred notices.
+    const limit = Math.min(PAGE, maxResults);
+    const seen = new Set();
+    for (let page = 1; pushed < maxResults; page++) {
+        if (page * limit > MAX_WINDOW) {
+            log.warning(`TED returns at most ${MAX_WINDOW} notices per search. Split the period to get the rest.`);
+            break;
+        }
+        const body = { query, fields: FIELDS, limit, page, paginationMode: 'PAGE_NUMBER' };
         const data = await call(API, body);
-        if (page === 0) log.info(`Matching notices: ${data.totalNoticeCount}`);
+        if (page === 1) log.info(`Matching notices: ${data.totalNoticeCount}`);
         const notices = data.notices || [];
         let stop = false;
         for (const n of notices) {
+            if (seen.has(n['publication-number'])) continue;
+            seen.add(n['publication-number']);
             const res = await Actor.pushData(toItem(n, lang), EVENT);
             pushed++;
             if (res?.eventChargeLimitReached) { log.info('Max charge reached, stopping.'); stop = true; break; }
             if (pushed >= maxResults) { stop = true; break; }
         }
-        next = data.iterationNextToken;
-        if (stop || !notices.length || !next) break;
+        if (stop || notices.length < limit) break;
     }
     log.info(`Done. Notices saved: ${pushed}.`);
     if (pushed === 0) log.warning('No notice matched. Try broader filters or more days.');

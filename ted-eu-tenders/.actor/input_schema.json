@@ -85,7 +85,7 @@
       "editor": "number",
       "minimum": 1,
       "default": 100,
-      "description": "Maximum number of notices to return (you pay per notice)."
+      "description": "Maximum number of notices to return (you pay per notice). TED returns at most 15,000 notices per search: split the period for more."
     }
   }
 }

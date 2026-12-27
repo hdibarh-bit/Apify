@@ -15,6 +15,8 @@ const pick = (v) => {
 };
 const uniq = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => x != null && x !== ''))] : v == null ? [] : [v]);
 
+const PAGE = 50;
+
 export default {
     key: 'ted',
     label: 'TED (European Union)',
@@ -28,10 +30,9 @@ export default {
         w.push(`publication-date>=${ymd(since)}`);
         if (onlyOpen) w.push(`deadline-receipt-tender-date-lot>=${ymd(today)}`);
         const query = `${w.join(' AND ')} SORT BY publication-date DESC`;
-        let next = null;
-        for (let page = 0; page < maxPages; page++) {
-            const body = { query, fields: FIELDS, limit: 50, paginationMode: 'ITERATION' };
-            if (next) body.iterationNextToken = next;
+        // Numbered pages: with a sort order, the ITERATION token loops after a few hundred notices.
+        for (let page = 1; page <= maxPages && page * PAGE <= 15000; page++) {
+            const body = { query, fields: FIELDS, limit: PAGE, page, paginationMode: 'PAGE_NUMBER' };
             const data = await call(API, body);
             for (const n of data.notices || []) {
                 const id = n['publication-number'];
@@ -59,8 +60,7 @@ export default {
                     url: `https://ted.europa.eu/en/notice/-/detail/${id}`,
                 });
             }
-            next = data.iterationNextToken;
-            if (!(data.notices || []).length || !next) break;
+            if ((data.notices || []).length < PAGE) break;
         }
     },
 };
