@@ -23,7 +23,8 @@ export function buildWhere(input) {
     if (deps.length) w.push('(' + deps.map((d) => `code_departement=${q(d)}`).join(' OR ') + ')');
     const types = list(input.contractTypes);
     if (types.length) w.push('(' + types.map((t) => `type_marche=${q(t)}`).join(' OR ') + ')');
-    const natures = list(input.noticeTypes);
+    // BOAMP spells prior information notices with a hyphen.
+    const natures = list(input.noticeTypes).map((n) => (n === 'PRE_INFORMATION' ? 'PRE-INFORMATION' : n));
     if (natures.length) w.push('(' + natures.map((n) => `nature=${q(n)}`).join(' OR ') + ')');
     const buyers = list(input.buyers);
     if (buyers.length) w.push('(' + buyers.map((b) => `search(nomacheteur, ${q(b)})`).join(' OR ') + ')');
@@ -32,7 +33,11 @@ export function buildWhere(input) {
     if (from) w.push(`dateparution>=date'${from}'`);
     if (to) w.push(`dateparution<=date'${to}'`);
     if (!from && !to && input.publishedLastDays) w.push(`dateparution>=now(days=-${Math.max(1, Number(input.publishedLastDays))})`);
-    if (input.onlyOpen) w.push('datelimitereponse>=now()');
+    if (input.onlyOpen) {
+        // Awards, cancellations and modifications have no deadline: keep them when they are explicitly requested.
+        const noDeadline = natures.filter((n) => ['ATTRIBUTION', 'ANNULATION', 'MODIFICATION'].includes(n));
+        w.push(`(${['datelimitereponse>=now()', ...noDeadline.map((n) => `nature=${q(n)}`)].join(' OR ')})`);
+    }
     return w.join(' AND ');
 }
 
